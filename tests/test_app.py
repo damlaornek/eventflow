@@ -43,10 +43,89 @@ def test_register_login_and_me():
         "role": "student",
     })
     assert response.status_code == 201
+    assert response.json["user"]["role"] == "student"
 
     me = client.get("/api/me")
     assert me.status_code == 200
     assert me.json["user"]["full_name"] == "Test Öğrenci"
+    assert me.json["user"]["role"] == "student"
+
+
+def test_registration_cannot_choose_club_manager_role():
+    app = make_app()
+    client = app.test_client()
+
+    response = client.post("/register", json={
+        "full_name": "Yetki Denemesi",
+        "email": "manager-attempt@test.local",
+        "password": "Secret123",
+        "role": "club_manager",
+    })
+
+    assert response.status_code == 201
+    assert response.json["user"]["role"] == "student"
+
+
+def test_coordinator_can_import_assign_and_revoke_one_club_manager():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import Club, User
+
+        coordinators = [
+            User(full_name="Birinci Koordinatör", email="coordinator-a@test.local",
+                 password_hash=generate_password_hash("Secret123"), role="coordinator"),
+            User(full_name="İkinci Koordinatör", email="coordinator-b@test.local",
+                 password_hash=generate_password_hash("Secret123"), role="coordinator"),
+        ]
+        student = User(full_name="Kulüp Adayı", email="club-candidate@test.local",
+                       password_hash=generate_password_hash("Secret123"), role="student")
+        db.session.add_all([*coordinators, student])
+        db.session.commit()
+        student_id = student.id
+
+    client = app.test_client()
+
+    login = client.post("/login", json={
+        "email": "coordinator-a@test.local",
+        "password": "Secret123",
+    })
+    assert login.status_code == 200
+
+    imported = client.post("/api/clubs/import", json={
+        "clubs": [
+            {"name": "Resmî Kulüp 1", "description": "Anadolu Üniversitesi kulüp kaydı"},
+            {"name": "Resmî Kulüp 2", "description": "Anadolu Üniversitesi kulüp kaydı"},
+        ],
+    })
+    assert imported.status_code == 200
+    assert imported.json["created"] == 2
+
+    clubs = client.get("/api/clubs")
+    club_id = next(club["id"] for club in clubs.json["clubs"] if club["name"] == "Resmî Kulüp 1")
+
+    assigned = client.post(f"/api/clubs/{club_id}/manager", json={"user_id": student_id})
+    assert assigned.status_code == 200
+    assert assigned.json["club"]["manager_id"] == student_id
+
+    client.post("/logout", json={})
+    second_login = client.post("/login", json={
+        "email": "coordinator-b@test.local",
+        "password": "Secret123",
+    })
+    assert second_login.status_code == 200
+
+    revoked = client.delete(f"/api/clubs/{club_id}/manager")
+    assert revoked.status_code == 200
+    assert revoked.json["club"]["manager_id"] is None
+
+    client.post("/logout", json={})
+    client.post("/login", json={
+        "email": "club-candidate@test.local",
+        "password": "Secret123",
+    })
+    me = client.get("/api/me")
+    assert me.json["user"]["role"] == "student"
 
 
 def test_event_review_application_and_dashboard():

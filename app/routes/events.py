@@ -65,6 +65,122 @@ def application_json(application):
     }
 
 
+def club_json(club):
+    return {
+        "id": club.id,
+        "name": club.name,
+        "description": club.description,
+        "manager_id": club.manager_id,
+        "manager_name": club.manager.full_name if club.manager else None,
+    }
+
+
+@events_bp.get("/api/clubs")
+def list_clubs():
+    clubs = Club.query.order_by(Club.name.asc()).all()
+    return jsonify({"clubs": [club_json(club) for club in clubs]})
+
+
+@events_bp.post("/api/clubs/import")
+def import_clubs():
+    user, error = require_roles("coordinator")
+    if error:
+        return error
+
+    data = request.get_json(silent=True) or {}
+    rows = data.get("clubs")
+    if not isinstance(rows, list) or not rows:
+        return jsonify({"errors": ["clubs alanı en az bir kulüp içeren liste olmalıdır."]}), 400
+
+    created = 0
+    updated = 0
+    errors = []
+    seen_names = set()
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            errors.append(f"{index + 1}. kayıt geçerli bir nesne değil.")
+            continue
+        name = (row.get("name") or "").strip()
+        description = (row.get("description") or "").strip() or None
+        if not name:
+            errors.append(f"{index + 1}. kulüp adı zorunludur.")
+            continue
+        name_key = name.casefold()
+        if name_key in seen_names:
+            continue
+        seen_names.add(name_key)
+        club = Club.query.filter_by(name=name).first()
+        if club:
+            club.description = description
+            updated += 1
+        else:
+            db.session.add(Club(name=name, description=description))
+            created += 1
+
+    if errors:
+        db.session.rollback()
+        return jsonify({"errors": errors}), 400
+
+    db.session.commit()
+    return jsonify({"message": "Kulüp listesi içe aktarıldı.", "created": created, "updated": updated}), 200
+
+
+@events_bp.post("/api/clubs/<int:club_id>/manager")
+def assign_club_manager(club_id):
+    user, error = require_roles("coordinator")
+    if error:
+        return error
+
+    club = db.session.get(Club, club_id)
+    if not club:
+        return jsonify({"error": "Kulüp bulunamadı."}), 404
+
+    data = request.get_json(silent=True) or {}
+    try:
+        user_id = int(data["user_id"])
+    except (KeyError, TypeError, ValueError):
+        return jsonify({"errors": ["Geçerli bir kullanıcı kimliği giriniz."]}), 400
+
+    target = db.session.get(User, user_id)
+    if not target or not target.is_active or target.role not in ("student", "club_manager"):
+        return jsonify({"error": "Atanacak kullanıcı bulunamadı veya uygun rolü taşımıyor."}), 400
+
+    existing = Club.query.filter_by(manager_id=target.id).first()
+    if existing and existing.id != club.id:
+        return jsonify({"error": "Bu kullanıcı başka bir kulübün yöneticisi."}), 400
+
+    if club.manager_id and club.manager_id != target.id:
+        previous = db.session.get(User, club.manager_id)
+        if previous and not Club.query.filter(Club.manager_id == previous.id, Club.id != club.id).first():
+            previous.role = "student"
+
+    club.manager_id = target.id
+    target.role = "club_manager"
+    db.session.commit()
+    return jsonify({"message": "Kulüp yöneticisi atandı.", "club": club_json(club)})
+
+
+@events_bp.delete("/api/clubs/<int:club_id>/manager")
+def revoke_club_manager(club_id):
+    user, error = require_roles("coordinator")
+    if error:
+        return error
+
+    club = db.session.get(Club, club_id)
+    if not club:
+        return jsonify({"error": "Kulüp bulunamadı."}), 404
+    if not club.manager_id:
+        return jsonify({"error": "Kulübün atanmış yöneticisi yok."}), 400
+
+    previous = db.session.get(User, club.manager_id)
+    club.manager_id = None
+    if previous and not Club.query.filter(Club.manager_id == previous.id).first():
+        previous.role = "student"
+
+    db.session.commit()
+    return jsonify({"message": "Kulüp yöneticiliği kaldırıldı.", "club": club_json(club)})
+
+
 @events_bp.get("/api/events")
 def list_events():
     user = current_user()
@@ -89,7 +205,7 @@ def get_event(event_id):
         return jsonify({"error": "Etkinlik bulunamadı."}), 404
 
     user = current_user()
-    if event.status != "approved" and (not user or user.role not in ("coordinator", "admin", "club_manager")):
+    if event.status != "approved" and (not user or user.role not in ("coordinator", "club_manager")):
         return jsonify({"error": "Bu etkinliği görüntüleme yetkiniz yok."}), 403
 
     if user and user.role == "club_manager":
@@ -102,7 +218,7 @@ def get_event(event_id):
 
 @events_bp.post("/api/events")
 def create_event():
-    user, error = require_roles("club_manager", "coordinator", "admin")
+    user, error = require_roles("club_manager", "coordinator")
     if error:
         return error
 
@@ -175,7 +291,7 @@ def update_event(event_id):
     if not event:
         return jsonify({"error": "Etkinlik bulunamadı."}), 404
 
-    user, error = require_roles("club_manager", "coordinator", "admin")
+    user, error = require_roles("club_manager", "coordinator")
     if error:
         return error
 
@@ -217,7 +333,7 @@ def delete_event(event_id):
     if not event:
         return jsonify({"error": "Etkinlik bulunamadı."}), 404
 
-    user, error = require_roles("club_manager", "coordinator", "admin")
+    user, error = require_roles("club_manager", "coordinator")
     if error:
         return error
 
@@ -233,7 +349,7 @@ def delete_event(event_id):
 
 @events_bp.post("/api/events/<int:event_id>/review")
 def review_event(event_id):
-    user, error = require_roles("coordinator", "admin")
+    user, error = require_roles("coordinator")
     if error:
         return error
 
@@ -293,7 +409,7 @@ def event_applications(event_id):
     if not event:
         return jsonify({"error": "Etkinlik bulunamadı."}), 404
 
-    user, error = require_roles("club_manager", "coordinator", "admin")
+    user, error = require_roles("club_manager", "coordinator")
     if error:
         return error
 
@@ -312,7 +428,7 @@ def application_status(application_id):
     if not application:
         return jsonify({"error": "Başvuru bulunamadı."}), 404
 
-    user, error = require_roles("club_manager", "coordinator", "admin")
+    user, error = require_roles("club_manager", "coordinator")
     if error:
         return error
 
@@ -338,7 +454,7 @@ def application_status(application_id):
 
 @events_bp.get("/api/dashboard/summary")
 def dashboard_summary():
-    user, error = require_roles("student", "club_manager", "coordinator", "admin")
+    user, error = require_roles("student", "club_manager", "coordinator")
     if error:
         return error
 

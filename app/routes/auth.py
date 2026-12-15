@@ -6,7 +6,7 @@ from flask import Blueprint, flash, jsonify, redirect, render_template, request,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
-from app.models import Club, User
+from app.models import User
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -57,15 +57,7 @@ def register():
     full_name = (data.get("full_name") or "").strip()
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
-    raw_role = (data.get("role") or "student").strip()
-
-    role_map = {
-        "student": "student",
-        "Öğrenci": "student",
-        "club_manager": "club_manager",
-        "Kulüp yöneticisi": "club_manager",
-    }
-    role = role_map.get(raw_role)
+    role = "student"
 
     errors = []
     if not full_name:
@@ -74,9 +66,6 @@ def register():
         errors.append("Geçerli bir e-posta adresi giriniz.")
     if len(password) < 8:
         errors.append("Şifre en az 8 karakter olmalıdır.")
-    if not role:
-        errors.append("Geçerli bir hesap türü seçiniz.")
-
     if not errors and User.query.filter_by(email=email).first():
         errors.append("Bu e-posta adresi ile zaten bir hesap mevcut.")
 
@@ -94,16 +83,6 @@ def register():
         role=role,
     )
     db.session.add(user)
-    db.session.flush()
-
-    if role == "club_manager":
-        default_club = Club(
-            name=f"{full_name} Topluluğu",
-            description="Varsayılan öğrenci kulübü profili",
-            manager_id=user.id,
-        )
-        db.session.add(default_club)
-
     db.session.commit()
 
     session["user_id"] = user.id
