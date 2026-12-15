@@ -95,7 +95,8 @@ python run.py
 - `GET /api/my-applications` — Öğrencinin kendi başvuruları ve durumları
 - `GET /api/events/<id>/applications` — Etkinliğe gelen başvuruları listeleme (`club_manager`, `coordinator`)
 - `GET /api/clubs` — Kulüp listesini görüntüleme
-- `POST /api/clubs/import` — Resmî kulüp listesini JSON `{ "clubs": [{ "name", "description" }] }` biçiminde içe aktarma (`coordinator`)
+- `POST /api/clubs/import` — Resmî kulüp listesini JSON `{ "clubs": [{ "name", "description" }] }` veya `text/csv` (`name,description` başlıklı UTF-8 CSV) biçiminde içe aktarma (`coordinator`)
+- `PUT /api/clubs/<id>` — Kulüp adını/açıklamasını güncelleme; kulüp yöneticisi yalnızca kendi kulübünü düzenleyebilir
 - `POST /api/clubs/<id>/manager` — Kulübe tek yöneticiyi atama (`coordinator`, `{ "user_id": <id> }`)
 - `DELETE /api/clubs/<id>/manager` — Kulüp yöneticiliğini kaldırma (`coordinator`)
 - `POST /api/applications/<id>/status` — Başvuruyu onaylama veya reddetme (`approved` / `rejected`)

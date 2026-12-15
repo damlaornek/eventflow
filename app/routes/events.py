@@ -1,4 +1,6 @@
+import csv
 from datetime import datetime
+from io import StringIO
 
 from flask import Blueprint, jsonify, request, session
 
@@ -87,10 +89,27 @@ def import_clubs():
     if error:
         return error
 
-    data = request.get_json(silent=True) or {}
-    rows = data.get("clubs")
+    if request.mimetype == "text/csv":
+        try:
+            rows = list(csv.DictReader(StringIO(request.get_data(as_text=True))))
+        except csv.Error:
+            return jsonify({"errors": ["CSV dosyası okunamadı."]}), 400
+    elif request.mimetype == "multipart/form-data":
+        uploaded = request.files.get("file")
+        if not uploaded:
+            return jsonify({"errors": ["CSV dosyası file alanında gönderilmelidir."]}), 400
+        try:
+            rows = list(csv.DictReader(StringIO(uploaded.stream.read().decode("utf-8-sig"))))
+        except (UnicodeDecodeError, csv.Error):
+            return jsonify({"errors": ["CSV dosyası UTF-8 biçiminde olmalıdır."]}), 400
+    else:
+        data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict):
+            return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
+        rows = data.get("clubs")
+
     if not isinstance(rows, list) or not rows:
-        return jsonify({"errors": ["clubs alanı en az bir kulüp içeren liste olmalıdır."]}), 400
+        return jsonify({"errors": ["Kulüp listesi en az bir kulüp içermelidir."]}), 400
 
     created = 0
     updated = 0
@@ -100,16 +119,26 @@ def import_clubs():
         if not isinstance(row, dict):
             errors.append(f"{index + 1}. kayıt geçerli bir nesne değil.")
             continue
-        name = (row.get("name") or "").strip()
-        description = (row.get("description") or "").strip() or None
+        raw_name = row.get("name")
+        raw_description = row.get("description")
+        if not isinstance(raw_name, str) or (
+            raw_description is not None and not isinstance(raw_description, str)
+        ):
+            errors.append(f"{index + 1}. kulüp adı ve açıklaması metin olmalıdır.")
+            continue
+        name = raw_name.strip()
+        description = raw_description.strip() or None if raw_description is not None else None
         if not name:
             errors.append(f"{index + 1}. kulüp adı zorunludur.")
+            continue
+        if len(name) > 150:
+            errors.append(f"{index + 1}. kulüp adı en fazla 150 karakter olabilir.")
             continue
         name_key = name.casefold()
         if name_key in seen_names:
             continue
         seen_names.add(name_key)
-        club = Club.query.filter_by(name=name).first()
+        club = Club.query.filter(db.func.lower(Club.name) == name_key).first()
         if club:
             club.description = description
             updated += 1
@@ -125,6 +154,50 @@ def import_clubs():
     return jsonify({"message": "Kulüp listesi içe aktarıldı.", "created": created, "updated": updated}), 200
 
 
+@events_bp.put("/api/clubs/<int:club_id>")
+def update_club(club_id):
+    user, error = require_roles("club_manager", "coordinator")
+    if error:
+        return error
+
+    club = db.session.get(Club, club_id)
+    if not club:
+        return jsonify({"error": "Kulüp bulunamadı."}), 404
+    if user.role == "club_manager" and club.manager_id != user.id:
+        return jsonify({"error": "Yalnızca kendi kulübünüzü güncelleyebilirsiniz."}), 403
+
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
+    if "manager_id" in data:
+        return jsonify({"errors": ["Kulüp yöneticisi yalnızca koordinatör tarafından atanabilir."]}), 403
+
+    if "name" in data:
+        raw_name = data.get("name")
+        if not isinstance(raw_name, str):
+            return jsonify({"errors": ["Kulüp adı metin olmalıdır."]}), 400
+        name = raw_name.strip()
+        if not name:
+            return jsonify({"errors": ["Kulüp adı zorunludur."]}), 400
+        if len(name) > 150:
+            return jsonify({"errors": ["Kulüp adı en fazla 150 karakter olabilir."]}), 400
+        duplicate = Club.query.filter(
+            db.func.lower(Club.name) == name.casefold(),
+            Club.id != club.id,
+        ).first()
+        if duplicate:
+            return jsonify({"errors": ["Bu kulüp adı zaten kayıtlı."]}), 400
+        club.name = name
+    if "description" in data:
+        description = data.get("description")
+        if description is not None and not isinstance(description, str):
+            return jsonify({"errors": ["Kulüp açıklaması metin olmalıdır."]}), 400
+        club.description = description.strip() or None if description is not None else None
+
+    db.session.commit()
+    return jsonify({"message": "Kulüp güncellendi.", "club": club_json(club)})
+
+
 @events_bp.post("/api/clubs/<int:club_id>/manager")
 def assign_club_manager(club_id):
     user, error = require_roles("coordinator")
@@ -136,8 +209,13 @@ def assign_club_manager(club_id):
         return jsonify({"error": "Kulüp bulunamadı."}), 404
 
     data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
     try:
-        user_id = int(data["user_id"])
+        raw_user_id = data["user_id"]
+        if isinstance(raw_user_id, bool) or not isinstance(raw_user_id, (int, str)):
+            raise ValueError
+        user_id = int(raw_user_id)
     except (KeyError, TypeError, ValueError):
         return jsonify({"errors": ["Geçerli bir kullanıcı kimliği giriniz."]}), 400
 
@@ -322,6 +400,10 @@ def update_event(event_id):
         return jsonify({"errors": ["Etkinlik adı, açıklama ve konum boş olamaz."]}), 400
     if event.capacity is not None and event.capacity < 1:
         return jsonify({"errors": ["Kontenjan en az 1 olmalıdır."]}), 400
+
+    if user.role == "club_manager" and event.status == "approved":
+        event.status = "pending"
+        event.rejection_reason = None
 
     db.session.commit()
     return jsonify({"message": "Etkinlik güncellendi.", "event": event_json(event)})

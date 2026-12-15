@@ -52,7 +52,7 @@ def roles_required(*allowed_roles):
 
 @auth_bp.post("/register")
 def register():
-    data = request.get_json(silent=True) if request.is_json else request.form
+    data = (request.get_json(silent=True) or {}) if request.is_json else request.form
 
     full_name = (data.get("full_name") or "").strip()
     email = (data.get("email") or "").strip().lower()
@@ -111,7 +111,7 @@ def register():
 
 @auth_bp.post("/login")
 def login():
-    data = request.get_json(silent=True) if request.is_json else request.form
+    data = (request.get_json(silent=True) or {}) if request.is_json else request.form
 
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""

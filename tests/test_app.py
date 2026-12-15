@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 import re
 
+import pytest
+from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
 
 from app import create_app
@@ -128,6 +130,141 @@ def test_coordinator_can_import_assign_and_revoke_one_club_manager():
     assert me.json["user"]["role"] == "student"
 
 
+def test_club_import_accepts_csv_and_is_case_insensitive():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import User
+
+        coordinator = User(
+            full_name="Koordinatör",
+            email="csv-coordinator@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="coordinator",
+        )
+        db.session.add(coordinator)
+        db.session.commit()
+
+    client = app.test_client()
+    client.post("/login", json={
+        "email": "csv-coordinator@test.local",
+        "password": "Secret123",
+    })
+
+    response = client.post(
+        "/api/clubs/import",
+        data="name,description\nKültür Kulübü,Açıklama\n",
+        content_type="text/csv",
+    )
+    assert response.status_code == 200
+    assert response.json["created"] == 1
+
+    duplicate = client.post(
+        "/api/clubs/import",
+        data="name,description\nKÜLTÜR KULÜBÜ,Yeni açıklama\n",
+        content_type="text/csv",
+    )
+    assert duplicate.status_code == 200
+    assert duplicate.json["created"] == 0
+    assert duplicate.json["updated"] == 1
+
+
+def test_club_manager_can_only_edit_their_own_club():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import Club, User
+
+        manager = User(
+            full_name="Kulüp Yöneticisi",
+            email="club-edit-manager@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="club_manager",
+        )
+        other_manager = User(
+            full_name="Diğer Yönetici",
+            email="club-edit-other@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="club_manager",
+        )
+        db.session.add_all([manager, other_manager])
+        db.session.flush()
+        own_club = Club(name="Kendi Kulübü", manager_id=manager.id)
+        other_club = Club(name="Başka Kulüp", manager_id=other_manager.id)
+        db.session.add_all([own_club, other_club])
+        db.session.commit()
+        own_club_id = own_club.id
+        other_club_id = other_club.id
+
+    client = app.test_client()
+    client.post("/login", json={
+        "email": "club-edit-manager@test.local",
+        "password": "Secret123",
+    })
+
+    own_update = client.put(
+        f"/api/clubs/{own_club_id}",
+        json={"name": "Yeni Kulüp Adı", "description": "Düzenlendi"},
+    )
+    assert own_update.status_code == 200
+    assert own_update.json["club"]["name"] == "Yeni Kulüp Adı"
+
+    forbidden = client.put(
+        f"/api/clubs/{other_club_id}",
+        json={"name": "Yetkisiz Değişiklik"},
+    )
+    assert forbidden.status_code == 403
+
+    manager_change = client.put(
+        f"/api/clubs/{own_club_id}",
+        json={"manager_id": other_club_id},
+    )
+    assert manager_change.status_code == 403
+
+
+def test_legacy_sqlite_club_schema_supports_unassigned_unique_managers():
+    from sqlalchemy import create_engine, inspect
+
+    from app.schema import upgrade_club_manager_schema
+
+    engine = create_engine("sqlite://")
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "CREATE TABLE users (id INTEGER PRIMARY KEY, full_name VARCHAR(120) NOT NULL)"
+        )
+        connection.exec_driver_sql(
+            "CREATE TABLE clubs ("
+            "id INTEGER PRIMARY KEY, name VARCHAR(150) NOT NULL, description TEXT, "
+            "manager_id INTEGER NOT NULL REFERENCES users(id))"
+        )
+        connection.exec_driver_sql(
+            "CREATE TABLE events (id INTEGER PRIMARY KEY, club_id INTEGER REFERENCES clubs(id))"
+        )
+        connection.exec_driver_sql("INSERT INTO users VALUES (1, 'Yönetici')")
+        connection.exec_driver_sql(
+            "INSERT INTO clubs VALUES (1, 'Eski Kulüp', NULL, 1)"
+        )
+        connection.exec_driver_sql("INSERT INTO events VALUES (1, 1)")
+
+    upgrade_club_manager_schema(engine)
+
+    manager_column = next(
+        column for column in inspect(engine).get_columns("clubs")
+        if column["name"] == "manager_id"
+    )
+    assert manager_column["nullable"] is True
+    with engine.begin() as connection:
+        connection.exec_driver_sql("INSERT INTO clubs (name) VALUES ('Yeni Kulüp')")
+        assert connection.exec_driver_sql(
+            "SELECT club_id FROM events WHERE id = 1"
+        ).scalar_one() == 1
+    with pytest.raises(IntegrityError):
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                "INSERT INTO clubs (name, manager_id) VALUES ('Üçüncü Kulüp', 1)"
+            )
+
+
 def test_event_review_application_and_dashboard():
     app = make_app()
     with app.app_context():
@@ -236,7 +373,7 @@ def test_event_update_and_application_listing():
         club = Club(name="Güncelleme Kulübü", description="Test", manager_id=manager.id)
         db.session.add(club)
         db.session.flush()
-        event = Event(title="Eski Başlık", description="Eski Açıklama", location="Eski Salon", starts_at=datetime.now(timezone.utc), capacity=20, status="pending", club_id=club.id)
+        event = Event(title="Eski Başlık", description="Eski Açıklama", location="Eski Salon", starts_at=datetime.now(timezone.utc), capacity=20, status="approved", club_id=club.id)
         db.session.add(event)
         db.session.flush()
         application = EventApplication(event_id=event.id, student_id=student.id, status="submitted")
@@ -250,6 +387,7 @@ def test_event_update_and_application_listing():
     update = client.put(f"/api/events/{event_id}", json={"title": "Yeni Başlık", "capacity": 25})
     assert update.status_code == 200
     assert update.json["event"]["title"] == "Yeni Başlık"
+    assert update.json["event"]["status"] == "pending"
 
     applications = client.get(f"/api/events/{event_id}/applications")
     assert applications.status_code == 200
