@@ -1,0 +1,15 @@
+<article class="club-card" data-club-card data-search="{{ club.name }} {{ club.description }} {{ club.activity_areas|join(' ') }}" data-areas="{{ club.activity_areas|join('|') }}">
+  <div class="club-card__visual" aria-hidden="true">
+    <span class="club-card__emblem">{{ club.name[:1] }}</span>
+    <span class="club-card__visual-caption">ANADOLU ÜNİVERSİTESİ · ÖĞRENCİ KULÜBÜ</span>
+  </div>
+  <div class="club-card__body">
+    <div class="club-card__meta"><span class="club-card__verified">Resmî kaynak</span>{% if club.foundation_year %}<span>Kuruluş · {{ club.foundation_year }}</span>{% endif %}</div>
+    <h3>{{ club.name }}</h3>
+    <p class="club-card__description">{{ club.description }}</p>
+    <div class="club-card__tags" aria-label="Faaliyet alanı grupları">
+      {% for area in club.activity_areas %}<span class="club-tag">{{ area }}</span>{% endfor %}
+    </div>
+    <a class="club-card__link" href="/clubs/{{ club.id }}">Kulübü incele <span aria-hidden="true">→</span></a>
+  </div>
+</article>

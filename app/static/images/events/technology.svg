@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+  <title id="title">Abstract technology workshop poster</title>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#142F46"/><stop offset="1" stop-color="#356B86"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#DCE8F0" stop-opacity=".8"/><stop offset="1" stop-color="#5685A5" stop-opacity=".25"/></linearGradient></defs>
+  <rect width="800" height="520" fill="url(#bg)"/><path d="M0 410 240 240l125 82 165-186 270 191v193H0Z" fill="#244F70" opacity=".75"/>
+  <g fill="none" stroke="#DCE8F0" stroke-opacity=".65" stroke-width="2"><path d="M95 110h130v95H95zM225 158h95M320 158h95M415 158h125M540 110h130v95H540zM155 205v80h170m0 0 90-78m-90 78v92m90-170h180v80"/><circle cx="95" cy="110" r="7" fill="#DCE8F0"/><circle cx="670" cy="205" r="7" fill="#DCE8F0"/><circle cx="325" cy="285" r="8" fill="#5685A5"/><circle cx="415" cy="207" r="8" fill="#5685A5"/><circle cx="325" cy="377" r="8" fill="#5685A5"/></g>
+  <rect x="274" y="177" width="252" height="190" rx="24" fill="url(#glass)" stroke="#DCE8F0" stroke-opacity=".75" stroke-width="2"/><rect x="307" y="211" width="186" height="121" rx="12" fill="#142F46" opacity=".75"/><path d="m346 274 29-28 26 23 35-39 28 31" fill="none" stroke="#DCE8F0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="348" cy="274" r="7" fill="#5685A5"/><circle cx="464" cy="261" r="7" fill="#5685A5"/>
+</svg>

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Öğrenci Hesabı Oluştur | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">{% endblock %}
+{% block content %}
+<div class="auth-page" data-auth-page>
+  <a class="auth-back" href="/" aria-label="EventFlow ana sayfasına dön"><span aria-hidden="true">←</span> Ana sayfaya dön</a>
+  <div class="auth-layout auth-layout--register">
+    <aside class="auth-aside">
+      <a class="auth-brand" href="/" aria-label="EventFlow ana sayfa"><span class="auth-brand__mark">E</span> EventFlow</a>
+      <div class="auth-aside__message"><span class="auth-eyebrow">KAMPÜSÜN ORTAK ALANI</span><h1>İlgi alanlarını<br><span>kampüsle buluştur.</span></h1><p>Etkinlikleri keşfetmek ve başvurularını takip etmek için öğrenci hesabını oluştur.</p></div>
+      <div class="auth-aside__art" aria-hidden="true"><span class="auth-orbit auth-orbit--one"></span><span class="auth-orbit auth-orbit--two"></span><span class="auth-art-mark">E</span><span class="auth-art-caption">KEŞFET · KATIL · PAYLAŞ</span></div>
+      <span class="auth-aside__foot">Anadolu Üniversitesi öğrencileri için</span>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-card auth-card--register">
+        <div class="auth-card__heading"><span class="auth-eyebrow">YENİ ÖĞRENCİ HESABI</span><h2>Aramıza katıl.</h2><p>Üniversite e-posta adresinle hesabını oluştur.</p></div>
+        <div class="auth-feedback" data-auth-feedback role="status" aria-live="polite" hidden></div>
+        <form class="auth-form" data-auth-form data-auth-mode="register" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="auth-field"><label for="register-name">Ad soyad</label><input id="register-name" name="name" type="text" autocomplete="name" placeholder="Adın ve soyadın" required minlength="2" aria-describedby="register-name-error"><small class="auth-field__error" id="register-name-error" data-field-error="name"></small></div>
+          <div class="auth-field"><label for="register-email">Üniversite e-posta adresi</label><input id="register-email" name="email" type="email" autocomplete="email" placeholder="ogrenci@anadolu.edu.tr" required aria-describedby="register-email-error"><small class="auth-field__error" id="register-email-error" data-field-error="email"></small><small class="auth-field__hint">@anadolu.edu.tr veya üniversite alt alan adını kullan.</small></div>
+          <div class="auth-field"><label for="register-password">Parola</label><div class="auth-password"><input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="En az 8 karakter" required minlength="8" aria-describedby="register-password-error"><button class="auth-password__toggle" type="button" data-password-toggle aria-controls="register-password" aria-label="Parolayı göster" aria-pressed="false">Göster</button></div><small class="auth-field__error" id="register-password-error" data-field-error="password"></small></div>
+          <div class="auth-field"><label for="register-password-confirm">Parolayı doğrula</label><div class="auth-password"><input id="register-password-confirm" name="password_confirm" type="password" autocomplete="new-password" placeholder="Parolanı tekrar gir" required aria-describedby="register-confirm-error"><button class="auth-password__toggle" type="button" data-password-toggle aria-controls="register-password-confirm" aria-label="Parolayı göster" aria-pressed="false">Göster</button></div><small class="auth-field__error" id="register-confirm-error" data-field-error="password_confirm"></small></div>
+          <label class="auth-checkbox auth-checkbox--terms"><input type="checkbox" name="terms" required><span>Hesap oluşturarak kullanım koşullarını kabul ediyorum.</span></label>
+          <small class="auth-field__error" data-field-error="terms"></small>
+          <button class="button auth-submit" type="button" data-auth-submit>Hesap oluştur <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">Zaten hesabın var mı? <a href="/login">Giriş yap</a></p>
+        <p class="auth-security-note"><span aria-hidden="true">◇</span> Üniversite topluluğu için güvenli bir alan</p>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>{% endblock %}

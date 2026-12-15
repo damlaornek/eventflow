@@ -1,0 +1,20 @@
+<button class="icon-button dashboard-menu-toggle" type="button" aria-expanded="false" aria-controls="coordinator-navigation" data-nav-toggle>
+  <span class="sr-only">Menüyü aç veya kapat</span><span aria-hidden="true">☰</span>
+</button>
+<aside class="dashboard-sidebar" id="coordinator-navigation" aria-label="Koordinatör navigasyonu" data-nav-menu>
+  <a class="app-brand" href="/coordinator" aria-label="EventFlow koordinatör paneli">
+    <span class="app-brand__mark" aria-hidden="true">E</span><span>EventFlow</span>
+  </a>
+  <p class="sidebar-caption">KOORDİNATÖR PANELİ</p>
+  <nav class="sidebar-nav">
+    <a class="sidebar-link" href="/coordinator"{% if request.path == '/coordinator' or request.path == '/__preview/nav/coordinator' %} aria-current="page"{% endif %}>Genel Bakış</a>
+    <a class="sidebar-link" href="/coordinator/clubs"{% if request.path.startswith('/coordinator/clubs') %} aria-current="page"{% endif %}>Kulüpler</a>
+    <a class="sidebar-link" href="/coordinator/managers"{% if request.path.startswith('/coordinator/managers') %} aria-current="page"{% endif %}>Kulüp Yöneticileri</a>
+    <a class="sidebar-link" href="/coordinator/events?status=pending"{% if request.path.startswith('/coordinator/events') and request.args.get('status') == 'pending' %} aria-current="page"{% endif %}>Onay Bekleyen Etkinlikler</a>
+    <a class="sidebar-link" href="/coordinator/events?status=reviewed"{% if request.path.startswith('/coordinator/events') and request.args.get('status') == 'reviewed' %} aria-current="page"{% endif %}>Değerlendirilmiş Etkinlikler</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a class="sidebar-link" href="/coordinator/profile">Profil</a>
+    <a class="sidebar-link sidebar-link--muted" href="/logout">Çıkış</a>
+  </div>
+</aside>

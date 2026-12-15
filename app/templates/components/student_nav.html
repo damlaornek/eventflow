@@ -1,0 +1,21 @@
+<header class="student-header">
+  <a class="app-brand" href="/events" aria-label="EventFlow etkinliklere git">
+    <span class="app-brand__mark" aria-hidden="true">E</span>
+    <span>EventFlow</span>
+  </a>
+  <button class="icon-button nav-toggle" type="button" aria-expanded="false" aria-controls="student-navigation" data-nav-toggle>
+    <span class="sr-only">Menüyü aç veya kapat</span><span aria-hidden="true">☰</span>
+  </button>
+  <nav class="student-nav" id="student-navigation" aria-label="Öğrenci navigasyonu" data-nav-menu>
+    <a class="nav-link" href="/events"{% if request.path.startswith('/events') or request.path == '/__preview/nav/student' %} aria-current="page"{% endif %}>Etkinlikler</a>
+    <a class="nav-link" href="/clubs"{% if request.path.startswith('/clubs') %} aria-current="page"{% endif %}>Kulüpler</a>
+    <a class="nav-link" href="/student/applications"{% if request.path.startswith('/student/applications') %} aria-current="page"{% endif %}>Başvurularım</a>
+    <div class="student-nav__account">
+      <a class="nav-link" href="/student/profile"{% if request.path.startswith('/student/profile') %} aria-current="page"{% endif %}>Profil</a>
+      <form class="student-logout-form" action="/logout" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="nav-link nav-link--muted nav-logout" type="submit">Çıkış</button>
+      </form>
+    </div>
+  </nav>
+</header>

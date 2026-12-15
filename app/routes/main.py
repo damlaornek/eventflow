@@ -10,9 +10,9 @@ def index():
 
 @main_bp.get("/login")
 def login():
-    return render_template("auth.html", mode="login")
+    return render_template("auth/login.html")
 
 
 @main_bp.get("/register")
 def register():
-    return render_template("auth.html", mode="register")
+    return render_template("auth/register.html")

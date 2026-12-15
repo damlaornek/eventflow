@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.title }} | EventFlow{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/events.css') }}">
+{% endblock %}
+{% block content %}
+<div class="event-detail-page">
+  <a class="event-back-link" href="/events"><span aria-hidden="true">←</span> Etkinlik keşfine dön</a>
+
+  <header class="event-detail-hero">
+    <div class="event-detail-hero__copy">
+      <span class="event-detail-category">{{ event.category }}</span>
+      <p class="event-detail-demo">DEMO ETKİNLİĞİ · DEMO KULÜP</p>
+      <h1>{{ event.title }}</h1>
+      <p class="event-detail-club">Düzenleyen: <strong>{{ event.club }}</strong></p>
+    </div>
+    <img class="event-detail-hero__image" src="{{ url_for('static', filename=event.image) }}" alt="{{ event.image_alt }}" width="800" height="520">
+  </header>
+
+  <div class="event-detail-layout">
+    <main class="event-detail-content">
+      <section class="detail-panel" aria-labelledby="about-event-title">
+        <span class="section-kicker">ETKİNLİK HAKKINDA</span>
+        <h2 id="about-event-title">Birlikte keşfet, öğren, paylaş.</h2>
+        <p>{{ event.details.description }}</p>
+      </section>
+
+      <section class="detail-panel" aria-labelledby="event-purpose-title">
+        <span class="section-kicker">ETKİNLİĞİN AMACI</span>
+        <h2 id="event-purpose-title">Bu buluşmada neler var?</h2>
+        <p>{{ event.details.purpose }}</p>
+      </section>
+
+      <section class="detail-panel" aria-labelledby="attendee-info-title">
+        <span class="section-kicker">KATILIMCI BİLGİLERİ</span>
+        <h2 id="attendee-info-title">Katılmadan önce</h2>
+        <ul class="attendee-info-list">
+          {% for item in event.details.attendee_info %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+      </section>
+    </main>
+
+    <aside class="event-detail-sidebar" aria-label="Etkinlik ayrıntıları ve başvuru">
+      <section class="event-facts-card">
+        <div class="event-facts-card__heading">
+          <span class="section-kicker">ETKİNLİK BİLGİLERİ</span>
+          <span class="event-demo-pill">Örnek içerik</span>
+        </div>
+        <dl class="event-facts-list">
+          <div><dt>Tarih</dt><dd>{{ event.date }}</dd></div>
+          <div><dt>Saat</dt><dd>{{ event.start_time }} – {{ event.end_time }}</dd></div>
+          <div><dt>Konum</dt><dd>{{ event.location }}</dd></div>
+          <div><dt>Kontenjan</dt><dd>{{ event.details.capacity }} kişi</dd></div>
+          <div><dt>Son başvuru tarihi</dt><dd>{{ event.details.application_deadline }}</dd></div>
+          <div><dt>Düzenleyen kulüp</dt><dd>{{ event.club }}</dd></div>
+        </dl>
+        <button class="button event-apply-button" type="button" data-apply-button>Başvuru için giriş yap</button>
+        <p class="event-apply-message" id="apply-notice" role="status" aria-live="polite" data-apply-notice hidden></p>
+        <p class="event-facts-card__footnote">Bu etkinlik ve kulüp bilgileri demo amaçlıdır.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="event-club-card" aria-labelledby="event-club-title">
+    <div class="event-club-card__mark" aria-hidden="true">E</div>
+    <div>
+      <span class="section-kicker">DÜZENLEYEN TOPLULUK · DEMO</span>
+      <h2 id="event-club-title">{{ event.club }}</h2>
+      <p>{{ event.details.club_description }}</p>
+    </div>
+  </section>
+
+  {% if related_events %}
+  <section class="related-events" aria-labelledby="related-events-title">
+    <div class="events-section__heading">
+      <div><span class="section-kicker">KAMPÜSTEN SEÇKİ</span><h2 id="related-events-title">İlgili etkinlikler</h2></div>
+      <a class="related-events__all" href="/events">Tüm etkinlikler <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="featured-grid related-events__grid">
+      {% for event in related_events %}
+        {% set variant = 'featured' %}{% include 'components/event_card.html' %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/event-detail.js') }}" defer></script>
+{% endblock %}

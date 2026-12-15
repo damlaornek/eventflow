@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Başvurularım | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/applications.css') }}">{% endblock %}
+{% block content %}
+<div class="applications-page" data-applications-page data-selected-filter="{{ selected_filter }}">
+  <header class="applications-heading">
+    <div><span class="applications-kicker">ÖĞRENCİ ALANI</span><h1>Başvurularım</h1><p>Etkinlik başvurularının güncel durumunu buradan takip edebilirsin.</p></div>
+    <a class="button button--secondary" href="/events">Etkinlikleri keşfet <span aria-hidden="true">→</span></a>
+  </header>
+  <p class="applications-demo-note"><span aria-hidden="true">ⓘ</span> Örnek ekran · Aşağıdaki başvuru kayıtları yalnızca arayüzü göstermek için hazırlanmış demo verileridir.</p>
+
+  <section class="application-stats" aria-label="Başvuru özeti">
+    <article class="application-stat application-stat--total"><span>Toplam başvuru</span><strong data-application-count="all">{{ counts.all }}</strong><small>Tüm durumlar</small></article>
+    <article class="application-stat application-stat--pending"><span>Beklemede</span><strong data-application-count="pending">{{ counts.pending }}</strong><small>Değerlendirme bekliyor</small></article>
+    <article class="application-stat application-stat--approved"><span>Kabul edildi</span><strong data-application-count="accepted">{{ counts.accepted }}</strong><small>Katılımın onaylandı</small></article>
+    <article class="application-stat application-stat--rejected"><span>Reddedildi</span><strong data-application-count="rejected">{{ counts.rejected }}</strong><small>Sonuçlanan başvurular</small></article>
+  </section>
+
+  <section class="applications-list-section" aria-labelledby="applications-list-title">
+    <div class="applications-list-heading"><div><span class="applications-kicker">ETKİNLİK KAYITLARI</span><h2 id="applications-list-title">Başvuru geçmişin</h2></div><p data-visible-count aria-live="polite">{{ applications|length }} başvuru</p></div>
+    <div class="application-filters" role="group" aria-label="Başvuruları duruma göre filtrele">
+      {% for filter in filters %}<button class="application-filter" type="button" data-application-filter="{{ filter.key }}" aria-pressed="{{ 'true' if selected_filter == filter.key else 'false' }}">{{ filter.label }}{% if filter.key != 'all' %}<span>{{ counts[filter.key] }}</span>{% endif %}</button>{% endfor %}
+    </div>
+    <div class="application-list" data-application-list>
+      {% for application in applications %}
+      <article class="application-card" data-application-card data-status="{{ application.status_info.filter }}">
+        <img class="application-card__image" src="{{ url_for('static', filename=application.event.image) }}" alt="" width="148" height="112" loading="lazy">
+        <div class="application-card__content">
+          <span class="application-card__club">{{ application.event.club }} <span class="application-demo-mark">· Demo kulüp</span></span>
+          <h3><a href="/events/{{ application.event.id }}">{{ application.event.title }}</a></h3>
+          <div class="application-card__dates"><span><b>Etkinlik</b>{{ application.event.date }}</span><span><b>Başvuru</b>{{ application.applied_at }}</span></div>
+        </div>
+        <div class="application-card__aside"><span class="status status--{{ application.status_info.style }}">{{ application.status_info.label }}</span><a class="application-card__detail" href="/events/{{ application.event.id }}">Etkinlik detayına git <span aria-hidden="true">→</span></a></div>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="empty-state applications-empty" data-applications-empty {% if applications %}hidden{% endif %}>
+      <span class="applications-empty__mark" aria-hidden="true">⌁</span><h2>Bu durumda başvurun yok.</h2><p>Başka bir durum seçebilir veya yaklaşan etkinliklere göz atabilirsin.</p><a class="button button--secondary" href="/events">Etkinlikleri keşfet</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/applications.js') }}" defer></script>{% endblock %}
