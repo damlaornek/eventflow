@@ -18,8 +18,16 @@
       <a href="#for-whom">Kimler için?</a>
     </nav>
     <div class="header-actions">
-      <a class="login-link" href="/login">Giriş yap</a>
-      <a class="button button-small" href="/register">Hemen keşfet <span aria-hidden="true">↗</span></a>
+      {% if session.get("user_id") %}
+        <span style="color:var(--green)">{{ session.get("user_name") }}</span>
+        <form method="post" action="/logout" style="display:inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="button button-small" type="submit">Çıkış yap</button>
+        </form>
+      {% else %}
+        <a class="login-link" href="/login">Giriş yap</a>
+        <a class="button button-small" href="/register">Hemen keşfet <span aria-hidden="true">↗</span></a>
+      {% endif %}
     </div>
   </header>
 
@@ -30,7 +38,11 @@
         <h1>Kampüste olan<br><span>her şey</span> burada.</h1>
         <p class="hero-description">Etkinlikleri keşfet, kulübünün etkinliğini yayınla, başvuru ve onay süreçlerini tek bir platformdan kolayca yönet.</p>
         <div class="hero-actions">
-          <a class="button" href="/register">Etkinlikleri keşfet <span aria-hidden="true">→</span></a>
+          {% if session.get("user_id") %}
+            <a class="button" href="#yaklasan-etkinlikler">Etkinlikleri keşfet <span aria-hidden="true">→</span></a>
+          {% else %}
+            <a class="button" href="/register">Etkinlikleri keşfet <span aria-hidden="true">→</span></a>
+          {% endif %}
           <a class="text-button" href="#how-it-works">Nasıl çalışır? <span aria-hidden="true">↗</span></a>
         </div>
         <div class="hero-note"><span class="avatar-stack"><i>D</i><i>Ü</i><i>+</i></span><span>Öğrenciler, kulüpler ve koordinatörlük için tek platform.</span></div>
@@ -47,7 +59,7 @@
               <div><small>Yayındaki etkinlikler</small><strong>24</strong><em>Bu dönem</em></div>
               <div><small>Aktif kulüpler</small><strong>12</strong><em>Topluluklar</em></div>
             </div>
-            <div class="mock-section-title">Yaklaşan etkinlikler <span>Tümünü gör →</span></div>
+            <div class="mock-section-title" id="yaklasan-etkinlikler">Yaklaşan etkinlikler <span>Tümünü gör →</span></div>
             <div class="mock-event"><div class="event-icon event-purple">✳</div><div><b>Tasarım Buluşması</b><small>Yarın · 14.00</small></div><span class="event-tag">Atölye</span></div>
             <div class="mock-event"><div class="event-icon event-orange">⌁</div><div><b>Teknoloji Zirvesi</b><small>18 Aralık · 10.00</small></div><span class="event-tag">Seminer</span></div>
             <div class="mock-event"><div class="event-icon event-green">✦</div><div><b>Kariyer Sohbetleri</b><small>20 Aralık · 13.30</small></div><span class="event-tag">Söyleşi</span></div>

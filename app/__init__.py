@@ -1,7 +1,8 @@
 from pathlib import Path
+import secrets
 
 from dotenv import load_dotenv
-from flask import Flask
+from flask import Flask, abort, request, session
 
 from config import Config
 from app.extensions import db, migrate
@@ -12,6 +13,33 @@ load_dotenv()
 def create_app(config_class=Config):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class)
+    app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
+    app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
+    app.config.setdefault("SESSION_COOKIE_SECURE", False)
+
+    if not app.config.get("SECRET_KEY") or app.config["SECRET_KEY"] in (
+        "dev-only-change-me",
+        "change-this-for-local-development",
+        "change-this-to-a-random-secret-before-running",
+    ):
+        app.config["SECRET_KEY"] = secrets.token_hex(32)
+
+    @app.before_request
+    def protect_html_forms():
+        if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
+            return None
+        if request.is_json or request.path.startswith("/api/"):
+            return None
+        token = session.get("csrf_token")
+        submitted = request.form.get("csrf_token")
+        if not token or not submitted or not secrets.compare_digest(token, submitted):
+            abort(403)
+        return None
+
+    @app.context_processor
+    def csrf_context():
+        token = session.setdefault("csrf_token", secrets.token_hex(32))
+        return {"csrf_token": token}
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
@@ -20,7 +48,14 @@ def create_app(config_class=Config):
 
     from app import models  # noqa: F401
     from app.routes.main import main_bp
+    from app.routes.auth import auth_bp
+    from app.routes.events import events_bp
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(events_bp)
+
+    with app.app_context():
+        db.create_all()
 
     return app

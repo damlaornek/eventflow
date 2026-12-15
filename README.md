@@ -31,6 +31,7 @@ python -m venv .venv
 
 pip install -r requirements.txt
 copy .env.example .env
+python seed.py
 python run.py
 ```
 
@@ -50,4 +51,57 @@ Create a feature branch for each task and open a Pull Request into `main`. Do no
 
 ## Development status
 
-Initial runnable landing page and domain model scaffold. Authentication, event CRUD, approval actions, applications, role-based authorization, and deployment are the next implementation milestones.
+Authentication, role-based authorization, event CRUD, approval actions, applications, seed data, and dashboard summary endpoints are implemented.
+
+## Backend Kurulum ve Örnek Veri (Seed)
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+python seed.py
+python run.py
+```
+
+### Hazır Demo Hesapları
+
+- **Koordinatör:** `admin@uni.edu.tr` / `Admin1234!`
+- **Kulüp Yöneticisi:** `kulup@uni.edu.tr` / `Kulup1234!`
+- **Öğrenci 1:** `ogrenci1@uni.edu.tr` / `Ogrenci123!`
+- **Öğrenci 2:** `ogrenci2@uni.edu.tr` / `Ogrenci123!`
+
+## Backend API Endpoint Listesi
+
+### Kimlik Doğrulama (`auth`)
+
+- `POST /register` — Yeni öğrenci veya kulüp yöneticisi kaydı
+- `POST /login` — Giriş yapma ve oturum başlatma
+- `POST /logout` — Oturumu kapatma
+- `GET /api/me` — Giriş yapmış kullanıcının bilgilerini ve rolünü döndürür
+
+### Etkinlikler (`events`)
+
+- `GET /api/events` — Rol bazlı etkinlik listesi (öğrenciler sadece `approved` olanları görür)
+- `GET /api/events/<id>` — Etkinlik detayı
+- `POST /api/events` — Yeni etkinlik oluşturma (`club_manager`, `coordinator`, `admin`)
+- `PUT /api/events/<id>` — Etkinlik güncelleme
+- `DELETE /api/events/<id>` — Etkinlik silme
+- `POST /api/events/<id>/review` — Etkinliği onaylama veya reddetme (`coordinator`, `admin`)
+
+### Başvurular ve Özet (`applications`)
+
+- `POST /api/events/<id>/apply` — Öğrencinin onaylı etkinliğe başvurması (mükerrer ve kontenjan kontrollü)
+- `GET /api/my-applications` — Öğrencinin kendi başvuruları ve durumları
+- `GET /api/events/<id>/applications` — Etkinliğe gelen başvuruları listeleme (`club_manager`, `coordinator`, `admin`)
+- `POST /api/applications/<id>/status` — Başvuruyu onaylama veya reddetme (`approved` / `rejected`)
+- `GET /api/dashboard/summary` — Öğrenci, kulüp yöneticisi ve koordinatör için özet sayılar
+
+### Güvenlik Uygulamaları
+
+- Şifreler Werkzeug ile hashlenerek saklanır.
+- HTML form işlemleri oturum tabanlı CSRF token ile korunur.
+- Oturum cookie değerleri `HttpOnly` ve `SameSite=Lax` olarak ayarlanır.
+- Giriş denemeleri aynı IP ve e-posta için 15 dakika içinde 5 denemeyle sınırlandırılır.
+- Çıkış işlemi yalnızca `POST /logout` üzerinden yapılır.
+- Kulüp yöneticileri yalnızca kendi kulüplerinin etkinlik ve başvurularına erişebilir.
