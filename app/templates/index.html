@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Üniversite etkinliklerini keşfet, başvuruları ve onay süreçlerini tek yerden yönet.">
+  <title>EventFlow | Üniversite Etkinlik Platformu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="EventFlow ana sayfa"><span class="brand-mark">E</span> eventflow</a>
+    <nav class="nav-links" aria-label="Ana menü">
+      <a href="#how-it-works">Nasıl çalışır?</a>
+      <a href="#for-whom">Kimler için?</a>
+    </nav>
+    <div class="header-actions">
+      <a class="login-link" href="#login">Giriş yap</a>
+      <a class="button button-small" href="#register">Hemen keşfet <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> Üniversite hayatının yeni merkezi</div>
+        <h1>Kampüste olan<br><span>her şey</span> burada.</h1>
+        <p class="hero-description">Etkinlikleri keşfet, kulübünün etkinliğini yayınla, başvuru ve onay süreçlerini tek bir platformdan kolayca yönet.</p>
+        <div class="hero-actions">
+          <a class="button" href="#register">Etkinlikleri keşfet <span aria-hidden="true">→</span></a>
+          <a class="text-button" href="#how-it-works">Nasıl çalışır? <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-note"><span class="avatar-stack"><i>D</i><i>Ü</i><i>+</i></span><span>Öğrenciler, kulüpler ve koordinatörlük için tek platform.</span></div>
+      </div>
+
+      <div class="hero-visual" aria-label="Etkinlik yönetim paneli önizlemesi">
+        <div class="visual-glow"></div>
+        <div class="dashboard-card">
+          <div class="mock-topbar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-label">EVENTFLOW / OVERVIEW</span></div>
+          <div class="mock-content">
+            <div class="mock-greeting">Genel Bakış <span>↗</span></div>
+            <div class="mock-subtitle">Kampüste neler oluyor?</div>
+            <div class="mock-stats">
+              <div><small>Yayındaki etkinlikler</small><strong>24</strong><em>Bu dönem</em></div>
+              <div><small>Aktif kulüpler</small><strong>12</strong><em>Topluluklar</em></div>
+            </div>
+            <div class="mock-section-title">Yaklaşan etkinlikler <span>Tümünü gör →</span></div>
+            <div class="mock-event"><div class="event-icon event-purple">✳</div><div><b>Tasarım Buluşması</b><small>Yarın · 14.00</small></div><span class="event-tag">Atölye</span></div>
+            <div class="mock-event"><div class="event-icon event-orange">⌁</div><div><b>Teknoloji Zirvesi</b><small>18 Aralık · 10.00</small></div><span class="event-tag">Seminer</span></div>
+            <div class="mock-event"><div class="event-icon event-green">✦</div><div><b>Kariyer Sohbetleri</b><small>20 Aralık · 13.30</small></div><span class="event-tag">Söyleşi</span></div>
+          </div>
+        </div>
+        <div class="floating-card"><span class="floating-check">✓</span><div><b>Etkinlik onaylandı</b><small>Başvurun yayına hazır.</small></div></div>
+        <div class="visual-caption">PLANLA. PAYLAŞ. BULUŞ.</div>
+      </div>
+    </section>
+
+    <section class="trust-strip" id="for-whom">
+      <span>ÜNİVERSİTE EKOSİSTEMİ İÇİN TASARLANDI</span>
+      <div><b>Öğrenciler</b><i></i><b>Öğrenci kulüpleri</b><i></i><b>Koordinatörlükler</b></div>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+      <div class="section-heading"><span class="eyebrow">BASİT, DÜZENLİ, BİR ARADA</span><h2>Fikirden etkinliğe,<br><span>tek bir akışta.</span></h2></div>
+      <div class="steps-grid">
+        <article class="step-card"><span class="step-number">01</span><div class="step-icon">✎</div><h3>Etkinliğini oluştur</h3><p>Kulüp yöneticileri etkinlik bilgilerini girer ve değerlendirmeye gönderir.</p></article>
+        <article class="step-card"><span class="step-number">02</span><div class="step-icon">✓</div><h3>Onay sürecini yönet</h3><p>Koordinatörlük başvuruyu inceler, onaylar veya gerekçesiyle iade eder.</p></article>
+        <article class="step-card"><span class="step-number">03</span><div class="step-icon">↗</div><h3>Keşfet ve katıl</h3><p>Öğrenciler yayınlanan etkinlikleri görüntüler ve kolayca başvurur.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="/"><span class="brand-mark">E</span> eventflow</a><span>Üniversite etkinlikleri için ortak bir alan.</span><span>© 2026 EventFlow</span></footer>
+</body>
+</html>
