@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Giriş Yap | EventFlow{% endblock %}
+{% block title %}{% if login_role == 'club_manager' %}Kulüp Yöneticisi Girişi{% elif login_role == 'coordinator' %}Koordinatör Girişi{% else %}Giriş Yap{% endif %} | EventFlow{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">{% endblock %}
 {% block content %}
 <div class="auth-page" data-auth-page>
@@ -13,15 +13,18 @@
     </aside>
     <main class="auth-main">
       <div class="auth-card">
-        <div class="auth-card__heading"><span class="auth-eyebrow">ÖĞRENCİ HESABI</span><h2>Tekrar hoş geldin.</h2><p>Devam etmek için hesabına giriş yap.</p></div>
+        <div class="auth-card__heading"><span class="auth-eyebrow">{% if login_role == 'club_manager' %}KULÜP YÖNETİCİSİ{% elif login_role == 'coordinator' %}KOORDİNATÖR HESABI{% else %}ÖĞRENCİ HESABI{% endif %}</span><h2>Tekrar hoş geldin.</h2><p>Devam etmek için hesabına giriş yap.</p></div>
         <div class="auth-feedback" data-auth-feedback role="status" aria-live="polite" hidden></div>
-        <form class="auth-form" data-auth-form data-auth-mode="login" novalidate>
+        <form class="auth-form" data-auth-form data-auth-mode="login" data-login-role="{{ login_role or 'student' }}" novalidate>
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <div class="auth-field"><label for="login-email">E-posta adresi</label><input id="login-email" name="email" type="email" autocomplete="username" placeholder="ogrenci@anadolu.edu.tr" required aria-describedby="login-email-error"><small class="auth-field__error" id="login-email-error" data-field-error="email"></small></div>
           <div class="auth-field"><label for="login-password">Parola</label><div class="auth-password"><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Parolanı gir" required aria-describedby="login-password-error"><button class="auth-password__toggle" type="button" data-password-toggle aria-controls="login-password" aria-label="Parolayı göster" aria-pressed="false">Göster</button></div><small class="auth-field__error" id="login-password-error" data-field-error="password"></small></div>
           <button class="button auth-submit" type="button" data-auth-submit>Giriş yap <span aria-hidden="true">→</span></button>
         </form>
         <p class="auth-switch">Henüz hesabın yok mu? <a href="/register">Öğrenci hesabı oluştur</a></p>
+        {% if login_role == 'student' %}
+        <p class="auth-switch">Yönetici girişleri: <a href="/manager/login">Kulüp yöneticisi</a> · <a href="/coordinator/login">Koordinatör</a></p>
+        {% endif %}
         <p class="auth-security-note"><span aria-hidden="true">◇</span> Üniversite topluluğu için güvenli bir alan</p>
       </div>
     </main>

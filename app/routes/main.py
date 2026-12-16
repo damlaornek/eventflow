@@ -10,7 +10,17 @@ def index():
 
 @main_bp.get("/login")
 def login():
-    return render_template("auth/login.html")
+    return render_template("auth/login.html", login_role="student")
+
+
+@main_bp.get("/manager/login")
+def manager_login():
+    return render_template("auth/login.html", login_role="club_manager")
+
+
+@main_bp.get("/coordinator/login")
+def coordinator_login():
+    return render_template("auth/login.html", login_role="coordinator")
 
 
 @main_bp.get("/register")

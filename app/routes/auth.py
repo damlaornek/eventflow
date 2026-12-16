@@ -157,6 +157,9 @@ def login():
     raw_password = data.get("password")
     email = raw_email.strip().lower() if isinstance(raw_email, str) else ""
     password = raw_password if isinstance(raw_password, str) else ""
+    login_role = data.get("login_role")
+    if login_role not in (None, "", "student", "club_manager", "coordinator"):
+        return jsonify({"error": "Geçersiz hesap türü."}), 400
     ip_address = request.remote_addr or "unknown"
     now = utc_now()
 
@@ -200,6 +203,14 @@ def login():
             return jsonify({"error": "E-posta veya şifre hatalı."}), 401
         flash("E-posta veya şifre hatalı.", "error")
         return redirect(url_for("main.login"))
+
+    if login_role and user.role != login_role:
+        role_names = {
+            "student": "öğrenci",
+            "club_manager": "kulüp yöneticisi",
+            "coordinator": "koordinatör",
+        }
+        return jsonify({"error": f"Bu hesap {role_names.get(login_role, 'seçilen')} girişine ait değil."}), 403
 
     session["user_id"] = user.id
     session["user_role"] = user.role
@@ -256,3 +267,111 @@ def me():
             },
         }
     )
+
+
+@auth_bp.get("/profile")
+@login_required
+def profile_page():
+    user = db.session.get(User, session["user_id"])
+    navigation = {
+        "student": "student",
+        "club_manager": "manager",
+        "coordinator": "coordinator",
+    }.get(user.role, "student")
+    return render_template("profile.html", navigation=navigation, profile_user=user)
+
+
+@auth_bp.get("/api/profile")
+@login_required
+def get_profile():
+    user = db.session.get(User, session["user_id"])
+    return jsonify({
+        "user": {
+            "id": user.id,
+            "full_name": user.full_name,
+            "email": user.email,
+            "role": user.role,
+            "is_active": user.is_active,
+            "created_at": user.created_at.isoformat(),
+        }
+    })
+
+
+@auth_bp.put("/api/profile")
+@login_required
+def update_profile():
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
+
+    user = db.session.get(User, session["user_id"])
+    errors = []
+    if "full_name" in data:
+        if not isinstance(data["full_name"], str):
+            errors.append("Ad soyad metin olmalıdır.")
+        else:
+            full_name = data["full_name"].strip()
+            if not full_name:
+                errors.append("Ad soyad alanı zorunludur.")
+            elif len(full_name) > 120:
+                errors.append("Ad soyad en fazla 120 karakter olabilir.")
+            else:
+                user.full_name = full_name
+                session["user_name"] = full_name
+
+    if errors:
+        db.session.rollback()
+        return jsonify({"errors": errors}), 400
+
+    db.session.commit()
+    return jsonify({"message": "Profil bilgileriniz güncellendi.", "user": {
+        "id": user.id,
+        "full_name": user.full_name,
+        "email": user.email,
+        "role": user.role,
+    }})
+
+
+@auth_bp.put("/api/profile/password")
+@login_required
+def change_password():
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
+
+    current_password = data.get("current_password")
+    new_password = data.get("new_password")
+    if not isinstance(current_password, str) or not isinstance(new_password, str):
+        return jsonify({"errors": ["Şifre alanları metin olmalıdır."]}), 400
+
+    user = db.session.get(User, session["user_id"])
+    if not check_password_hash(user.password_hash, current_password):
+        return jsonify({"error": "Mevcut şifreniz hatalı."}), 400
+    if len(new_password) < 8:
+        return jsonify({"errors": ["Yeni şifre en az 8 karakter olmalıdır."]}), 400
+    if len(new_password) > 128:
+        return jsonify({"errors": ["Yeni şifre en fazla 128 karakter olmalıdır."]}), 400
+    if new_password == current_password:
+        return jsonify({"errors": ["Yeni şifre mevcut şifreyle aynı olamaz."]}), 400
+
+    user.password_hash = generate_password_hash(new_password)
+    db.session.commit()
+    return jsonify({"message": "Şifreniz güncellendi."})
+
+
+@auth_bp.get("/api/users")
+@roles_required("coordinator")
+def list_users():
+    role = (request.args.get("role") or "").strip()
+    query = User.query.filter_by(is_active=True)
+    if role:
+        if role not in ("student", "club_manager", "coordinator"):
+            return jsonify({"errors": ["Geçersiz kullanıcı rolü."]}), 400
+        query = query.filter_by(role=role)
+    users = query.order_by(User.full_name.asc()).all()
+    return jsonify({"users": [{
+        "id": user.id,
+        "full_name": user.full_name,
+        "email": user.email,
+        "role": user.role,
+    } for user in users]})

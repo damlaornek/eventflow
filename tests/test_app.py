@@ -684,3 +684,108 @@ def test_registration_rejects_invalid_field_types():
         "accepted_terms": True,
     })
     assert response.status_code == 400
+
+
+def test_event_requires_future_start_date():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import Club, User
+
+        manager = User(
+            full_name="Tarih Yöneticisi",
+            email="date-manager@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="club_manager",
+        )
+        db.session.add(manager)
+        db.session.flush()
+        db.session.add(Club(name="Tarih Kulübü", description="Test", manager_id=manager.id))
+        db.session.commit()
+
+    client = app.test_client()
+    client.post("/login", json={"email": "date-manager@test.local", "password": "Secret123"})
+
+    past = client.post("/api/events", json={
+        "title": "Geçmiş Etkinlik",
+        "description": "Açıklama",
+        "location": "Salon",
+        "starts_at": "2020-01-10T10:00:00",
+        "capacity": 20,
+    })
+    assert past.status_code == 400
+    assert "sonraki" in " ".join(past.json["errors"])
+
+    today = datetime.now(timezone.utc).replace(hour=10, minute=0, second=0, microsecond=0).isoformat()
+    rejected_today = client.post("/api/events", json={
+        "title": "Bugün",
+        "description": "Açıklama",
+        "location": "Salon",
+        "starts_at": today,
+        "capacity": 20,
+    })
+    assert rejected_today.status_code == 400
+
+
+def test_separate_manager_login_profile_and_password():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import Club, User
+
+        manager = User(
+            full_name="Eski İsim",
+            email="separate-manager@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="club_manager",
+        )
+        student = User(
+            full_name="Öğrenci",
+            email="separate-student@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="student",
+        )
+        db.session.add_all([manager, student])
+        db.session.flush()
+        db.session.add(Club(name="Ayırılmış Kulüp", description="Test", manager_id=manager.id))
+        db.session.commit()
+
+    client = app.test_client()
+
+    wrong_portal = client.post("/login", json={
+        "email": "separate-student@test.local",
+        "password": "Secret123",
+        "login_role": "club_manager",
+    })
+    assert wrong_portal.status_code == 403
+
+    login = client.post("/login", json={
+        "email": "separate-manager@test.local",
+        "password": "Secret123",
+        "login_role": "club_manager",
+    })
+    assert login.status_code == 200
+
+    profile = client.get("/api/profile")
+    assert profile.status_code == 200
+    assert profile.json["user"]["role"] == "club_manager"
+
+    update = client.put("/api/profile", json={"full_name": "Yeni İsim"})
+    assert update.status_code == 200
+    assert update.json["user"]["full_name"] == "Yeni İsim"
+
+    wrong_password = client.put("/api/profile/password", json={
+        "current_password": "Yanlis123",
+        "new_password": "YeniSifre123",
+    })
+    assert wrong_password.status_code == 400
+
+    changed = client.put("/api/profile/password", json={
+        "current_password": "Secret123",
+        "new_password": "YeniSifre123",
+    })
+    assert changed.status_code == 200
+
+    club_page = client.get("/manager/club")
+    assert club_page.status_code == 200
+    assert "Ayırılmış Kulüp" in club_page.get_data(as_text=True)

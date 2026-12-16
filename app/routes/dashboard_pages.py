@@ -1,4 +1,6 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, render_template, request, session
+from app.extensions import db
+from app.models import Club
 
 from app.routes.auth import roles_required
 
@@ -34,6 +36,14 @@ def manager_event_edit(event_id):
 @roles_required("club_manager")
 def manager_applications():
     return render_template("manager/applications.html", navigation="manager", event_id=None)
+
+
+@dashboard_pages_bp.get("/manager/club")
+@roles_required("club_manager")
+def manager_club():
+    user_id = session.get("user_id")
+    club = Club.query.filter_by(manager_id=user_id).first()
+    return render_template("manager/club.html", navigation="manager", club=club)
 
 
 @dashboard_pages_bp.get("/manager/events/<int:event_id>/applications")

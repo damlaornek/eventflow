@@ -11,6 +11,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const errorNotice = page.querySelector("[data-form-error]");
   const successNotice = page.querySelector("[data-form-success]");
   const submitButton = page.querySelector("[data-form-submit]");
+  const startsAtField = form.elements.starts_at;
+  const formatLocalDateTime = (date) => {
+    const pad = (value) => String(value).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  };
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(0, 0, 0, 0);
+  startsAtField.min = formatLocalDateTime(tomorrow);
 
   const showError = (message) => {
     errorNotice.textContent = message;

@@ -14,7 +14,7 @@
     <a class="sidebar-link" href="/coordinator/events?status=reviewed"{% if request.path.startswith('/coordinator/events') and request.args.get('status') == 'reviewed' %} aria-current="page"{% endif %}>Değerlendirilmiş Etkinlikler</a>
   </nav>
   <div class="sidebar-footer">
-    <span class="sidebar-link sidebar-link--unavailable" aria-disabled="true" title="Bu backend sürümünde profil endpointi bulunmuyor">Profil</span>
+    <a class="sidebar-link" href="/profile">Profil</a>
     <form class="sidebar-logout-form" action="/logout" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <button class="sidebar-link sidebar-link--muted" type="submit">Çıkış</button>

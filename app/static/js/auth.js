@@ -77,6 +77,7 @@
 
       const submitButton = page.querySelector("[data-auth-submit]");
       const payload = { email: values.email.trim(), password: values.password };
+      if (form.dataset.loginRole) payload.login_role = form.dataset.loginRole;
       if (mode === "register") {
         payload.full_name = values.name.trim();
         payload.role = "student";

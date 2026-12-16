@@ -15,7 +15,7 @@
     <div class="student-nav__account">
       {% if session.get('user_id') %}
         {% if session.get('user_role') == 'student' %}
-          <span class="nav-link nav-link--muted nav-link--unavailable" aria-disabled="true" title="Bu backend sürümünde profil endpointi bulunmuyor">Profil</span>
+          <a class="nav-link" href="/profile">Profil</a>
         {% elif session.get('user_role') == 'club_manager' %}
           <a class="nav-link" href="/manager">Yönetim paneli</a>
         {% elif session.get('user_role') == 'coordinator' %}

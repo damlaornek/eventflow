@@ -1,5 +1,5 @@
 import csv
-from datetime import datetime
+from datetime import datetime, timedelta
 from io import StringIO
 
 from flask import Blueprint, jsonify, request, session
@@ -36,6 +36,13 @@ def parse_datetime(value):
         return parsed
     except (AttributeError, ValueError):
         return None
+
+
+def is_future_event_datetime(value):
+    if not value:
+        return False
+    tomorrow = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+    return value >= tomorrow
 
 
 def event_json(event):
@@ -304,9 +311,12 @@ def create_event():
     data = request.get_json(silent=True) or {}
     if not isinstance(data, dict):
         return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
-    title = (data.get("title") or "").strip()
-    description = (data.get("description") or "").strip()
-    location = (data.get("location") or "").strip()
+    raw_title = data.get("title")
+    raw_description = data.get("description")
+    raw_location = data.get("location")
+    title = raw_title.strip() if isinstance(raw_title, str) else ""
+    description = raw_description.strip() if isinstance(raw_description, str) else ""
+    location = raw_location.strip() if isinstance(raw_location, str) else ""
     starts_at = parse_datetime(data.get("starts_at"))
 
     try:
@@ -332,6 +342,8 @@ def create_event():
         errors.append("Konum en fazla 180 karakter olabilir.")
     if not starts_at:
         errors.append("Geçerli bir başlangıç tarihi giriniz.")
+    elif not is_future_event_datetime(starts_at):
+        errors.append("Etkinlik tarihi bugünden sonraki bir gün olmalıdır.")
     if capacity is not None and capacity < 1:
         errors.append("Kontenjan en az 1 olmalıdır.")
 
@@ -415,6 +427,8 @@ def update_event(event_id):
         starts_at = parse_datetime(data.get("starts_at"))
         if not starts_at:
             return jsonify({"errors": ["Geçerli bir başlangıç tarihi giriniz."]}), 400
+        if not is_future_event_datetime(starts_at):
+            return jsonify({"errors": ["Etkinlik tarihi bugünden sonraki bir gün olmalıdır."]}), 400
         event.starts_at = starts_at
     if "capacity" in data:
         try:
