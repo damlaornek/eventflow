@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from io import BytesIO
 import re
 
 import pytest
@@ -544,6 +545,47 @@ def test_club_pages_use_database_clubs_and_approved_events():
     assert "Bekleyen Etkinlik" not in html
 
 
+def test_each_database_club_has_public_profile_and_private_board():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import Club
+
+        club = Club(
+            name="Ayrı Profil Kulübü",
+            description="Kulübün açık profili",
+            president_name="Açık Başkan",
+            vice_president_name="Açık Başkan Yardımcısı",
+            board_members=["Gizli Üye 1", "Gizli Üye 2"],
+        )
+        db.session.add(club)
+        db.session.commit()
+        club_id = club.id
+
+    client = app.test_client()
+    listing = client.get("/clubs")
+    assert listing.status_code == 200
+    assert f'href="/clubs/{club_id}"' in listing.get_data(as_text=True)
+
+    profile = client.get(f"/clubs/{club_id}")
+    assert profile.status_code == 200
+    html = profile.get_data(as_text=True)
+    assert "Açık Başkan" in html
+    assert "Açık Başkan Yardımcısı" in html
+    assert "Gizli Üye 1" not in html
+    assert "Gizli Üye 2" not in html
+
+    public_api = client.get("/api/clubs")
+    assert public_api.status_code == 200
+    public_club = next(
+        item for item in public_api.json["clubs"]
+        if item["id"] == club_id
+    )
+    assert public_club["president_name"] == "Açık Başkan"
+    assert public_club["vice_president_name"] == "Açık Başkan Yardımcısı"
+    assert "board_members" not in public_club
+
+
 def test_registration_requires_terms_and_university_email():
     app = make_app()
     client = app.test_client()
@@ -727,7 +769,7 @@ def test_event_requires_future_start_date():
     assert rejected_today.status_code == 400
 
 
-def test_separate_manager_login_profile_and_password():
+def test_separate_manager_login_and_club_page():
     app = make_app()
     with app.app_context():
         from app.extensions import db
@@ -766,26 +808,351 @@ def test_separate_manager_login_profile_and_password():
     })
     assert login.status_code == 200
 
-    profile = client.get("/api/profile")
-    assert profile.status_code == 200
-    assert profile.json["user"]["role"] == "club_manager"
-
-    update = client.put("/api/profile", json={"full_name": "Yeni İsim"})
-    assert update.status_code == 200
-    assert update.json["user"]["full_name"] == "Yeni İsim"
-
-    wrong_password = client.put("/api/profile/password", json={
-        "current_password": "Yanlis123",
-        "new_password": "YeniSifre123",
-    })
-    assert wrong_password.status_code == 400
-
-    changed = client.put("/api/profile/password", json={
-        "current_password": "Secret123",
-        "new_password": "YeniSifre123",
-    })
-    assert changed.status_code == 200
-
     club_page = client.get("/manager/club")
     assert club_page.status_code == 200
     assert "Ayırılmış Kulüp" in club_page.get_data(as_text=True)
+
+
+def test_club_logo_banner_upload_and_support_ticket():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import Club, User
+
+        manager = User(
+            full_name="Görsel Yöneticisi",
+            email="club-images@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="club_manager",
+        )
+        db.session.add(manager)
+        db.session.flush()
+        club = Club(name="Görsel Kulübü", description="Test", manager_id=manager.id)
+        db.session.add(club)
+        db.session.commit()
+        club_id = club.id
+
+    client = app.test_client()
+    client.post("/login", json={
+        "email": "club-images@test.local",
+        "password": "Secret123",
+    })
+
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+    upload = client.post(
+        f"/api/clubs/{club_id}/images",
+        data={
+            "logo": (BytesIO(png), "logo.png", "image/png"),
+            "banner": (BytesIO(png), "banner.png", "image/png"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert upload.status_code == 200
+    assert upload.json["logo_url"].startswith("/club-images/")
+    assert upload.json["banner_url"].startswith("/club-images/")
+
+    public_profile = client.get(f"/clubs/{club_id}")
+    assert public_profile.status_code == 200
+    html = public_profile.get_data(as_text=True)
+    assert "/club-images/" in html
+
+    ticket = client.post("/api/support", json={
+        "name": "Görsel Yöneticisi",
+        "email": "club-images@test.local",
+        "subject": "Giriş sorunu",
+        "message": "Destek talebi test mesajı.",
+    })
+    assert ticket.status_code == 201
+    assert ticket.json["ticket_id"] > 0
+
+
+def test_coordinator_club_board_and_event_delete():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import Club, Event, User
+
+        coordinator = User(
+            full_name="Koordinatör",
+            email="board-coordinator@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="coordinator",
+        )
+        manager = User(
+            full_name="Kulüp Yöneticisi",
+            email="board-manager@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="club_manager",
+        )
+        db.session.add_all([coordinator, manager])
+        db.session.flush()
+        club = Club(
+            name="Yönetim Kurulu Kulübü",
+            description="Test",
+            manager_id=manager.id,
+        )
+        db.session.add(club)
+        db.session.flush()
+        event = Event(
+            title="Silinecek Etkinlik",
+            description="Açıklama",
+            location="Salon",
+            starts_at=datetime(2027, 1, 10, 10, 0, tzinfo=timezone.utc),
+            capacity=20,
+            status="approved",
+            club_id=club.id,
+        )
+        db.session.add(event)
+        db.session.commit()
+        club_id = club.id
+        event_id = event.id
+
+    client = app.test_client()
+    client.post("/login", json={
+        "email": "board-coordinator@test.local",
+        "password": "Secret123",
+    })
+
+    board = client.put(f"/api/clubs/{club_id}", json={
+        "president_name": "Başkan",
+        "vice_president_name": "Başkan Yardımcısı",
+        "board_members": ["Üye Bir", "Üye İki"],
+    })
+    assert board.status_code == 200
+    assert board.json["club"]["vice_president_name"] == "Başkan Yardımcısı"
+    assert board.json["club"]["board_members"] == ["Üye Bir", "Üye İki"]
+
+    coordinator_api = client.get("/api/clubs")
+    assert coordinator_api.status_code == 200
+    coordinator_club = next(
+        item for item in coordinator_api.json["clubs"]
+        if item["id"] == club_id
+    )
+    assert coordinator_club["board_members"] == ["Üye Bir", "Üye İki"]
+
+    club_detail = client.get(f"/coordinator/clubs/{club_id}")
+    assert club_detail.status_code == 200
+    html = club_detail.get_data(as_text=True)
+    assert "Yönetim Kurulu" in html
+    assert "Başkan Yardımcısı" in html
+
+    deleted = client.delete(f"/api/events/{event_id}")
+    assert deleted.status_code == 200
+
+
+def test_manager_and_coordinator_can_open_public_event_and_club_pages():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import User
+
+        db.session.add_all([
+            User(
+                full_name="Külüp Yöneticisi",
+                email="public-manager@test.local",
+                password_hash=generate_password_hash("Secret123"),
+                role="club_manager",
+            ),
+            User(
+                full_name="Koordinatör",
+                email="public-coordinator@test.local",
+                password_hash=generate_password_hash("Secret123"),
+                role="coordinator",
+            ),
+        ])
+        db.session.commit()
+
+    client = app.test_client()
+
+    client.post("/login", json={
+        "email": "public-manager@test.local",
+        "password": "Secret123",
+        "login_role": "club_manager",
+    })
+    manager_panel = client.get("/manager")
+    assert manager_panel.status_code == 200
+    manager_html = manager_panel.get_data(as_text=True)
+    assert 'href="/events"' in manager_html
+    assert 'href="/clubs"' in manager_html
+    assert client.get("/events").status_code == 200
+    assert client.get("/clubs").status_code == 200
+
+    client.post("/logout", json={})
+    client.post("/login", json={
+        "email": "public-coordinator@test.local",
+        "password": "Secret123",
+        "login_role": "coordinator",
+    })
+    coordinator_panel = client.get("/coordinator")
+    assert coordinator_panel.status_code == 200
+    coordinator_html = coordinator_panel.get_data(as_text=True)
+    assert 'href="/events"' in coordinator_html
+    assert 'href="/clubs"' in coordinator_html
+
+
+def test_support_tickets_and_club_leadership_bubbles():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import Club, User
+
+        coordinator = User(
+            full_name="Destek Koordinatörü",
+            email="support-coordinator@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="coordinator",
+        )
+        db.session.add(coordinator)
+        db.session.flush()
+        db.session.add(Club(
+            name="Balon Kulüp",
+            description="Test",
+            president_name="Başkan Adı",
+            vice_president_name="Başkan Yardımcısı Adı",
+            board_members=["Üye Bir", "Üye İki"],
+        ))
+        db.session.commit()
+        club_id = Club.query.filter_by(name="Balon Kulüp").first().id
+
+    client = app.test_client()
+    ticket = client.post("/api/support", json={
+        "name": "Destek Kullanıcısı",
+        "email": "support-user@test.local",
+        "subject": "Kulüp bilgisi",
+        "message": "Kulüp sayfasıyla ilgili bir yardım talebi.",
+    })
+    assert ticket.status_code == 201
+    ticket_id = ticket.json["ticket_id"]
+
+    client.post("/login", json={
+        "email": "support-coordinator@test.local",
+        "password": "Secret123",
+        "login_role": "coordinator",
+    })
+    tickets = client.get("/api/support/tickets")
+    assert tickets.status_code == 200
+    assert any(item["id"] == ticket_id for item in tickets.json["tickets"])
+
+    closed = client.put(f"/api/support/tickets/{ticket_id}", json={"status": "closed"})
+    assert closed.status_code == 200
+
+    support_page = client.get("/coordinator/support")
+    assert support_page.status_code == 200
+    assert 'Destek Talepleri' in support_page.get_data(as_text=True)
+
+    club_detail = client.get(f"/coordinator/clubs/{club_id}")
+    assert club_detail.status_code == 200
+    html = club_detail.get_data(as_text=True)
+    assert "Başkan Yardımcısı" in html
+    assert "Üye Bir" in html
+    assert "Üye İki" in html
+
+
+def test_password_reset_request_confirm_and_reuse():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import PasswordResetToken, User
+
+        db.session.add(User(
+            full_name="Şifre Kullanıcısı",
+            email="reset@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="student",
+        ))
+        db.session.commit()
+
+    client = app.test_client()
+    requested = client.post("/api/password-reset/request", json={"email": "reset@test.local"})
+    assert requested.status_code == 200
+    reset_url = requested.json["reset_url"]
+    assert "/password-reset/" in reset_url
+    token = reset_url.rsplit("/", 1)[1]
+
+    confirmed = client.post("/api/password-reset/confirm", json={
+        "token": token,
+        "password": "YeniSecret123",
+    })
+    assert confirmed.status_code == 200
+
+    reused = client.post("/api/password-reset/confirm", json={
+        "token": token,
+        "password": "BaskaSecret123",
+    })
+    assert reused.status_code == 400
+
+    login = client.post("/login", json={
+        "email": "reset@test.local",
+        "password": "YeniSecret123",
+    })
+    assert login.status_code == 200
+
+    with app.app_context():
+        assert PasswordResetToken.query.count() == 1
+
+
+def test_coordinator_can_deactivate_reactivate_and_audit():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import User
+
+        coordinator = User(
+            full_name="Denetim Koordinatörü",
+            email="audit-coordinator@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="coordinator",
+        )
+        student = User(
+            full_name="Durum Öğrencisi",
+            email="status-student@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="student",
+        )
+        db.session.add_all([coordinator, student])
+        db.session.commit()
+        student_id = student.id
+
+    client = app.test_client()
+    client.post("/login", json={
+        "email": "audit-coordinator@test.local",
+        "password": "Secret123",
+        "login_role": "coordinator",
+    })
+
+    deactivated = client.put(f"/api/users/{student_id}/status", json={"is_active": False})
+    assert deactivated.status_code == 200
+    reactivated = client.put(f"/api/users/{student_id}/status", json={"is_active": True})
+    assert reactivated.status_code == 200
+
+    audit = client.get("/api/audit")
+    assert audit.status_code == 200
+    assert any(item["action"] == "update_user_status" for item in audit.json["logs"])
+
+    users = client.get("/api/users?include_inactive=true")
+    assert users.status_code == 200
+    assert any(user["id"] == student_id and user["is_active"] for user in users.json["users"])
+
+
+def test_event_and_club_pagination():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import Club
+
+        db.session.add_all([
+            Club(name="Sayfalama Kulüp 1", description="Test"),
+            Club(name="Sayfalama Kulüp 2", description="Test"),
+        ])
+        db.session.commit()
+
+    client = app.test_client()
+    clubs = client.get("/api/clubs?page=1&per_page=1")
+    assert clubs.status_code == 200
+    assert len(clubs.json["clubs"]) == 1
+    assert clubs.json["pagination"]["total"] == 2
+    assert clubs.json["pagination"]["pages"] == 2
+
+    events = client.get("/api/events?page=1&per_page=10")
+    assert events.status_code == 200
+    assert "pagination" in events.json

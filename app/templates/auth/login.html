@@ -22,6 +22,7 @@
           <button class="button auth-submit" type="button" data-auth-submit>Giriş yap <span aria-hidden="true">→</span></button>
         </form>
         <p class="auth-switch">Henüz hesabın yok mu? <a href="/register">Öğrenci hesabı oluştur</a></p>
+        <p class="auth-switch"><a href="/password-reset">Şifremi unuttum</a></p>
         {% if login_role == 'student' %}
         <p class="auth-switch">Yönetici girişleri: <a href="/manager/login">Kulüp yöneticisi</a> · <a href="/coordinator/login">Koordinatör</a></p>
         {% endif %}

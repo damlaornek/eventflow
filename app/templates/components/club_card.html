@@ -1,6 +1,6 @@
 <article class="club-card" data-club-card data-search="{{ club.name }} {{ club.description }} {{ club.activity_areas|join(' ') }}" data-areas="{{ club.activity_areas|join('|') }}">
   <div class="club-card__visual" aria-hidden="true">
-    <span class="club-card__emblem">{{ club.name[:1] }}</span>
+    {% if club.logo_url %}<img class="club-card__logo" src="{{ club.logo_url }}" alt="">{% else %}<span class="club-card__emblem">{{ club.name[:1] }}</span>{% endif %}
     <span class="club-card__visual-caption">ANADOLU ÜNİVERSİTESİ · ÖĞRENCİ KULÜBÜ</span>
   </div>
   <div class="club-card__body">

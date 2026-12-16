@@ -39,6 +39,11 @@ class Club(db.Model):
     name = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text)
     manager_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    president_name = db.Column(db.String(120))
+    vice_president_name = db.Column(db.String(120))
+    board_members = db.Column(db.JSON, nullable=False, default=list)
+    logo_path = db.Column(db.String(255))
+    banner_path = db.Column(db.String(255))
 
     manager = db.relationship("User", back_populates="managed_clubs")
     events = db.relationship("Event", back_populates="club")
@@ -110,3 +115,55 @@ class LoginAttempt(db.Model):
     attempt_count = db.Column(db.Integer, nullable=False, default=0)
     first_attempt_at = db.Column(db.DateTime(timezone=True), nullable=False)
     locked_until = db.Column(db.DateTime(timezone=True))
+
+
+class SupportTicket(db.Model):
+    __tablename__ = "support_tickets"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(255), nullable=False)
+    subject = db.Column(db.String(180), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    status = db.Column(db.String(30), nullable=False, default="open")
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+    )
+
+
+class PasswordResetToken(db.Model):
+    __tablename__ = "password_reset_tokens"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    token_hash = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    expires_at = db.Column(db.DateTime(timezone=True), nullable=False)
+    used_at = db.Column(db.DateTime(timezone=True))
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+    )
+
+    user = db.relationship("User")
+
+
+class AuditLog(db.Model):
+    __tablename__ = "audit_logs"
+
+    id = db.Column(db.Integer, primary_key=True)
+    actor_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    action = db.Column(db.String(80), nullable=False)
+    target_type = db.Column(db.String(80), nullable=False)
+    target_id = db.Column(db.Integer)
+    detail = db.Column(db.JSON)
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+    )
+
+    actor = db.relationship("User")

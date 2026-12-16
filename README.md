@@ -53,6 +53,15 @@ Create a feature branch for each task and open a Pull Request into `main`. Do no
 
 Authentication, role-based authorization, event CRUD, approval actions, applications, seed data, and dashboard summary endpoints are implemented.
 
+Additional demo features include password reset, account deactivation/reactivation, support tickets, audit logs, club board management, club banner/amblem uploads, pagination, and public club/event views. QR attendance is not included.
+
+### Database migrations
+
+```bash
+set FLASK_APP=run.py
+python -m flask db upgrade
+```
+
 ## Backend Kurulum ve Örnek Veri (Seed)
 
 ```bash

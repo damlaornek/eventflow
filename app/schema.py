@@ -84,3 +84,27 @@ def _upgrade_sqlite_clubs(engine):
             cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
         raw_connection.close()
+
+
+def upgrade_account_and_club_schema(engine):
+    inspector = inspect(engine)
+
+    if "clubs" in inspector.get_table_names():
+        club_columns = {column["name"] for column in inspector.get_columns("clubs")}
+        upgrades = []
+        if "president_name" not in club_columns:
+            upgrades.append("ALTER TABLE clubs ADD COLUMN president_name VARCHAR(120)")
+        if "vice_president_name" not in club_columns:
+            upgrades.append("ALTER TABLE clubs ADD COLUMN vice_president_name VARCHAR(120)")
+        if "board_members" not in club_columns:
+            upgrades.append(
+                "ALTER TABLE clubs ADD COLUMN board_members JSON NOT NULL DEFAULT '[]'"
+            )
+        if "logo_path" not in club_columns:
+            upgrades.append("ALTER TABLE clubs ADD COLUMN logo_path VARCHAR(255)")
+        if "banner_path" not in club_columns:
+            upgrades.append("ALTER TABLE clubs ADD COLUMN banner_path VARCHAR(255)")
+        if upgrades:
+            with engine.begin() as connection:
+                for statement in upgrades:
+                    connection.exec_driver_sql(statement)

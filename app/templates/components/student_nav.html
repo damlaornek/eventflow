@@ -9,13 +9,13 @@
   <nav class="student-nav" id="student-navigation" aria-label="Öğrenci navigasyonu" data-nav-menu>
     <a class="nav-link" href="/events"{% if request.path.startswith('/events') or request.path == '/__preview/nav/student' %} aria-current="page"{% endif %}>Etkinlikler</a>
     <a class="nav-link" href="/clubs"{% if request.path.startswith('/clubs') %} aria-current="page"{% endif %}>Kulüpler</a>
+    <a class="nav-link" href="/support"{% if request.path == '/support' %} aria-current="page"{% endif %}>Destek</a>
     {% if not session.get('user_role') or session.get('user_role') == 'student' %}
       <a class="nav-link" href="/student/applications"{% if request.path.startswith('/student/applications') %} aria-current="page"{% endif %}>Başvurularım</a>
     {% endif %}
     <div class="student-nav__account">
       {% if session.get('user_id') %}
         {% if session.get('user_role') == 'student' %}
-          <a class="nav-link" href="/profile">Profil</a>
         {% elif session.get('user_role') == 'club_manager' %}
           <a class="nav-link" href="/manager">Yönetim paneli</a>
         {% elif session.get('user_role') == 'coordinator' %}

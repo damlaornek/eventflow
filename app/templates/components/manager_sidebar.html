@@ -8,13 +8,15 @@
   <p class="sidebar-caption">KULÜP YÖNETİMİ</p>
   <nav class="sidebar-nav">
     <a class="sidebar-link" href="/manager"{% if request.path == '/manager' or request.path == '/__preview/nav/manager' %} aria-current="page"{% endif %}>Genel Bakış</a>
+    <a class="sidebar-link" href="/events">Tüm Etkinlikler</a>
+    <a class="sidebar-link" href="/clubs">Kulüpler</a>
     <a class="sidebar-link" href="/manager/events"{% if request.path == '/manager/events' or request.path.endswith('/edit') %} aria-current="page"{% endif %}>Etkinliklerim</a>
     <a class="sidebar-link" href="/manager/events/new"{% if request.path == '/manager/events/new' %} aria-current="page"{% endif %}>Yeni Etkinlik</a>
     <a class="sidebar-link" href="/manager/applications"{% if request.path.startswith('/manager/applications') or request.path.endswith('/applications') %} aria-current="page"{% endif %}>Başvurular</a>
     <a class="sidebar-link" href="/manager/club">Kulüp Bilgileri</a>
   </nav>
   <div class="sidebar-footer">
-    <a class="sidebar-link" href="/profile">Profil</a>
+    <a class="sidebar-link" href="/support">Destek</a>
     <form class="sidebar-logout-form" action="/logout" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <button class="sidebar-link sidebar-link--muted" type="submit">Çıkış</button>

@@ -78,3 +78,40 @@ def coordinator_event_detail(event_id):
         navigation="coordinator",
         event_id=event_id,
     )
+
+
+@dashboard_pages_bp.get("/coordinator/clubs")
+@roles_required("coordinator")
+def coordinator_clubs():
+    return render_template("coordinator/clubs.html", navigation="coordinator")
+
+
+@dashboard_pages_bp.get("/coordinator/clubs/<int:club_id>")
+@roles_required("coordinator")
+def coordinator_club_detail(club_id):
+    club = db.session.get(Club, club_id)
+    if club is None:
+        return render_template("clubs/not_found.html", navigation="coordinator"), 404
+    return render_template(
+        "coordinator/club_detail.html",
+        navigation="coordinator",
+        club=club,
+    )
+
+
+@dashboard_pages_bp.get("/coordinator/support")
+@roles_required("coordinator")
+def coordinator_support():
+    return render_template("coordinator/support.html", navigation="coordinator")
+
+
+@dashboard_pages_bp.get("/coordinator/users")
+@roles_required("coordinator")
+def coordinator_users():
+    return render_template("coordinator/users.html", navigation="coordinator")
+
+
+@dashboard_pages_bp.get("/coordinator/audit")
+@roles_required("coordinator")
+def coordinator_audit():
+    return render_template("coordinator/audit.html", navigation="coordinator")

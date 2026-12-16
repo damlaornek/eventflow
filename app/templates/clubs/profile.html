@@ -5,14 +5,23 @@
 <div class="club-profile-page">
   <a class="club-profile-back" href="/clubs"><span aria-hidden="true">←</span> Kulüp keşfine dön</a>
 
-  <header class="club-profile-hero">
-    <div class="club-profile-hero__visual" aria-hidden="true"><span class="club-profile-hero__orbit"></span><span class="club-profile-hero__emblem">{{ club.name[:1] }}</span><span class="club-profile-hero__visual-label">ANADOLU ÜNİVERSİTESİ · ÖĞRENCİ KULÜBÜ</span></div>
-    <div class="club-profile-hero__copy">
-      <span class="club-profile-kicker">KULÜP PROFİLİ · RESMÎ KAYNAK</span>
-      <h1>{{ club.name }}</h1>
-      {% if club.activity_areas %}<div class="club-profile-tags" aria-label="Faaliyet alanları">{% for area in club.activity_areas %}<span class="club-tag">{{ area }}</span>{% endfor %}</div>{% endif %}
-      <p>{{ club.description }}</p>
-      <a class="club-profile-source" href="{{ club.official_url }}" target="_blank" rel="noopener noreferrer">Resmî kulüp profilini görüntüle <span aria-hidden="true">↗</span></a>
+  <header class="club-profile-hero{% if club.banner_url %} club-profile-hero--with-banner{% endif %}">
+    {% if club.banner_url %}
+    <div class="club-profile-hero__banner" aria-hidden="true">
+      <img src="{{ club.banner_url }}" alt="">
+    </div>
+    {% endif %}
+    <div class="club-profile-hero__identity">
+      <div class="club-profile-hero__logo-wrap">
+        {% if club.logo_url %}<img class="club-profile-hero__logo" src="{{ club.logo_url }}" alt="{{ club.name }} amblem">{% else %}<span class="club-profile-hero__emblem">{{ club.name[:1] }}</span>{% endif %}
+      </div>
+      <div class="club-profile-hero__copy">
+        <span class="club-profile-kicker">KULÜP PROFİLİ · RESMÎ KAYNAK</span>
+        <h1>{{ club.name }}</h1>
+        {% if club.activity_areas %}<div class="club-profile-tags" aria-label="Faaliyet alanları">{% for area in club.activity_areas %}<span class="club-tag">{{ area }}</span>{% endfor %}</div>{% endif %}
+        <p>{{ club.description }}</p>
+        {% if club.official_url %}<a class="club-profile-source" href="{{ club.official_url }}" target="_blank" rel="noopener noreferrer">Resmî kulüp profilini görüntüle <span aria-hidden="true">↗</span></a>{% endif %}
+      </div>
     </div>
   </header>
 
@@ -52,11 +61,34 @@
       <dl>
         {% if club.foundation_year %}<div><dt>Kuruluş yılı</dt><dd>{{ club.foundation_year }}</dd></div>{% endif %}
         {% if club.president_name %}<div><dt>Kulüp başkanı</dt><dd>{{ club.president_name }}</dd></div>{% endif %}
+        {% if club.vice_president_name %}<div><dt>Kulüp başkan yardımcısı</dt><dd>{{ club.vice_president_name }}</dd></div>{% endif %}
         {% if club.advisor_name %}<div><dt>Akademik danışman</dt><dd>{{ club.advisor_name }}</dd></div>{% endif %}
-        {% if not club.foundation_year and not club.president_name and not club.advisor_name %}<p>Doğrulanmış kulüp bilgisi bulunmuyor.</p>{% endif %}
+        {% if not club.foundation_year and not club.president_name and not club.vice_president_name and not club.advisor_name %}<p>Doğrulanmış kulüp bilgisi bulunmuyor.</p>{% endif %}
       </dl>
-      <a class="button button--secondary club-profile-facts__source" href="{{ club.official_url }}" target="_blank" rel="noopener noreferrer">Resmî profili aç <span aria-hidden="true">↗</span></a>
+      {% if club.official_url %}<a class="button button--secondary club-profile-facts__source" href="{{ club.official_url }}" target="_blank" rel="noopener noreferrer">Resmî profili aç <span aria-hidden="true">↗</span></a>{% endif %}
     </aside>
   </div>
+  {% if club.president_name or club.vice_president_name %}
+  <section class="club-leadership" aria-labelledby="club-leadership-title">
+    <span class="club-profile-kicker">KULÜP YÖNETİMİ</span>
+    <h2 id="club-leadership-title">Başkanlık kadrosu</h2>
+    <div class="club-leadership__president">
+      {% if club.president_name %}
+      <article class="leadership-bubble leadership-bubble--president">
+        <span class="leadership-bubble__avatar" aria-hidden="true">{{ club.president_name[:1] }}</span>
+        <strong>{{ club.president_name }}</strong>
+        <small>Kulüp Başkanı</small>
+      </article>
+      {% endif %}
+      {% if club.vice_president_name %}
+      <article class="leadership-bubble leadership-bubble--vice">
+        <span class="leadership-bubble__avatar" aria-hidden="true">{{ club.vice_president_name[:1] }}</span>
+        <strong>{{ club.vice_president_name }}</strong>
+        <small>Başkan Yardımcısı</small>
+      </article>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

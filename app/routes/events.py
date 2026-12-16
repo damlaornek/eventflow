@@ -75,20 +75,47 @@ def application_json(application):
     }
 
 
-def club_json(club):
-    return {
+def club_json(club, include_board=False):
+    data = {
         "id": club.id,
         "name": club.name,
         "description": club.description,
         "manager_id": club.manager_id,
         "manager_name": club.manager.full_name if club.manager else None,
+        "president_name": club.president_name,
+        "vice_president_name": club.vice_president_name,
+        "logo_url": f"/club-images/{club.logo_path.split('/')[-1]}" if club.logo_path else None,
+        "banner_url": f"/club-images/{club.banner_path.split('/')[-1]}" if club.banner_path else None,
     }
+    if include_board:
+        data["board_members"] = club.board_members or []
+    return data
 
 
 @events_bp.get("/api/clubs")
 def list_clubs():
-    clubs = Club.query.order_by(Club.name.asc()).all()
-    return jsonify({"clubs": [club_json(club) for club in clubs]})
+    user = current_user()
+    include_board = bool(user and user.role == "coordinator")
+    query = Club.query
+    search = (request.args.get("q") or "").strip()
+    if search:
+        query = query.filter(db.func.lower(Club.name).contains(search.casefold()))
+    try:
+        page = max(int(request.args.get("page", "1")), 1)
+        per_page = min(max(int(request.args.get("per_page", "20")), 1), 100)
+    except (TypeError, ValueError):
+        return jsonify({"errors": ["Sayfalama parametreleri sayı olmalıdır."]}), 400
+    total = query.count()
+    clubs = query.order_by(Club.name.asc()).offset((page - 1) * per_page).limit(per_page).all()
+    return jsonify({
+        "clubs": [club_json(club, include_board=include_board) for club in clubs],
+        "pagination": {
+            "page": page,
+            "per_page": per_page,
+            "total": total,
+            "pages": max((total + per_page - 1) // per_page, 1),
+        },
+    })
 
 
 @events_bp.post("/api/clubs/import")
@@ -180,6 +207,34 @@ def update_club(club_id):
     if "manager_id" in data:
         return jsonify({"errors": ["Kulüp yöneticisi yalnızca koordinatör tarafından atanabilir."]}), 403
 
+    if "president_name" in data:
+        if not isinstance(data["president_name"], str):
+            return jsonify({"errors": ["Kulüp başkanı metin olmalıdır."]}), 400
+        if user.role != "coordinator":
+            return jsonify({"errors": ["Yönetim kurulunu yalnızca koordinatör güncelleyebilir."]}), 403
+        club.president_name = data["president_name"].strip() or None
+    if "vice_president_name" in data:
+        if not isinstance(data["vice_president_name"], str):
+            return jsonify({"errors": ["Kulüp başkan yardımcısı metin olmalıdır."]}), 400
+        if user.role != "coordinator":
+            return jsonify({"errors": ["Yönetim kurulunu yalnızca koordinatör güncelleyebilir."]}), 403
+        club.vice_president_name = data["vice_president_name"].strip() or None
+    if "board_members" in data:
+        if not isinstance(data["board_members"], list):
+            return jsonify({"errors": ["Yönetim kurulu bir liste olmalıdır."]}), 400
+        if user.role != "coordinator":
+            return jsonify({"errors": ["Yönetim kurulunu yalnızca koordinatör güncelleyebilir."]}), 403
+        members = []
+        for member in data["board_members"]:
+            if not isinstance(member, str):
+                return jsonify({"errors": ["Yönetim kurulu üyeleri metin olmalıdır."]}), 400
+            cleaned = member.strip()
+            if cleaned:
+                if len(cleaned) > 120:
+                    return jsonify({"errors": ["Yönetim kurulu üye adı en fazla 120 karakter olabilir."]}), 400
+                members.append(cleaned)
+        club.board_members = members
+
     if "name" in data:
         raw_name = data.get("name")
         if not isinstance(raw_name, str):
@@ -203,7 +258,8 @@ def update_club(club_id):
         club.description = description.strip() or None if description is not None else None
 
     db.session.commit()
-    return jsonify({"message": "Kulüp güncellendi.", "club": club_json(club)})
+    include_board = user.role == "coordinator"
+    return jsonify({"message": "Kulüp güncellendi.", "club": club_json(club, include_board=include_board)})
 
 
 @events_bp.post("/api/clubs/<int:club_id>/manager")
@@ -243,7 +299,7 @@ def assign_club_manager(club_id):
     club.manager_id = target.id
     target.role = "club_manager"
     db.session.commit()
-    return jsonify({"message": "Kulüp yöneticisi atandı.", "club": club_json(club)})
+    return jsonify({"message": "Kulüp yöneticisi atandı.", "club": club_json(club, include_board=True)})
 
 
 @events_bp.delete("/api/clubs/<int:club_id>/manager")
@@ -264,7 +320,7 @@ def revoke_club_manager(club_id):
         previous.role = "student"
 
     db.session.commit()
-    return jsonify({"message": "Kulüp yöneticiliği kaldırıldı.", "club": club_json(club)})
+    return jsonify({"message": "Kulüp yöneticiliği kaldırıldı.", "club": club_json(club, include_board=True)})
 
 
 @events_bp.get("/api/events")
@@ -280,8 +336,33 @@ def list_events():
         club = Club.query.filter_by(manager_id=user.id).first()
         query = query.filter_by(club_id=club.id) if club else query.filter(Event.id == -1)
 
-    events = query.order_by(Event.starts_at.asc()).all()
-    return jsonify({"events": [event_json(event) for event in events]})
+    status = (request.args.get("status") or "").strip()
+    search = (request.args.get("q") or "").strip().casefold()
+    if status in ("pending", "approved", "rejected"):
+        query = query.filter_by(status=status)
+    if search:
+        query = query.filter(
+            db.or_(
+                db.func.lower(Event.title).contains(search),
+                db.func.lower(Event.location).contains(search),
+            )
+        )
+    try:
+        page = max(int(request.args.get("page", "1")), 1)
+        per_page = min(max(int(request.args.get("per_page", "20")), 1), 100)
+    except (TypeError, ValueError):
+        return jsonify({"errors": ["Sayfalama parametreleri sayı olmalıdır."]}), 400
+    total = query.count()
+    events = query.order_by(Event.starts_at.asc()).offset((page - 1) * per_page).limit(per_page).all()
+    return jsonify({
+        "events": [event_json(event) for event in events],
+        "pagination": {
+            "page": page,
+            "per_page": per_page,
+            "total": total,
+            "pages": max((total + per_page - 1) // per_page, 1),
+        },
+    })
 
 
 @events_bp.get("/api/events/<int:event_id>")
@@ -536,9 +617,26 @@ def my_applications():
     user, error = require_roles("student")
     if error:
         return error
-
-    applications = EventApplication.query.filter_by(student_id=user.id).order_by(EventApplication.created_at.desc()).all()
-    return jsonify({"applications": [application_json(application) for application in applications]})
+    query = EventApplication.query.filter_by(student_id=user.id)
+    status = (request.args.get("status") or "").strip()
+    if status in ("submitted", "approved", "rejected"):
+        query = query.filter_by(status=status)
+    try:
+        page = max(int(request.args.get("page", "1")), 1)
+        per_page = min(max(int(request.args.get("per_page", "20")), 1), 100)
+    except (TypeError, ValueError):
+        return jsonify({"errors": ["Sayfalama parametreleri sayı olmalıdır."]}), 400
+    total = query.count()
+    applications = query.order_by(EventApplication.created_at.desc()).offset((page - 1) * per_page).limit(per_page).all()
+    return jsonify({
+        "applications": [application_json(application) for application in applications],
+        "pagination": {
+            "page": page,
+            "per_page": per_page,
+            "total": total,
+            "pages": max((total + per_page - 1) // per_page, 1),
+        },
+    })
 
 
 @events_bp.get("/api/events/<int:event_id>/applications")

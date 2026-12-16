@@ -152,6 +152,15 @@
       reasonField.removeAttribute("aria-invalid");
       submitReview("rejected", reason);
     });
+    page.querySelector("[data-delete-event]")?.addEventListener("click", async () => {
+      if (!window.confirm("Bu etkinliği kalıcı olarak silmek istiyor musunuz?")) return;
+      try {
+        await jsonRequest(`/api/events/${encodeURIComponent(eventId)}`, { method: "DELETE" });
+        window.location.assign("/coordinator/events?status=reviewed");
+      } catch (error) {
+        showError(page, error.message);
+      }
+    });
   };
 
   const initPage = async (page, load, loadingSelector, contentSelector) => {

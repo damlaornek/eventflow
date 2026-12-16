@@ -1,6 +1,10 @@
 from functools import wraps
 from datetime import datetime, timedelta, timezone
 import re
+import hashlib
+import secrets
+import smtplib
+from email.message import EmailMessage
 
 from flask import current_app
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
@@ -8,11 +12,21 @@ from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
-from app.models import LoginAttempt, User
+from app.models import AuditLog, LoginAttempt, PasswordResetToken, User
 
 auth_bp = Blueprint("auth", __name__)
 
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+
+def audit(actor_id, action, target_type, target_id=None, detail=None):
+    db.session.add(AuditLog(
+        actor_id=actor_id,
+        action=action,
+        target_type=target_type,
+        target_id=target_id,
+        detail=detail,
+    ))
 
 
 def is_university_email(email):
@@ -244,6 +258,100 @@ def logout():
     return redirect(url_for("main.index"))
 
 
+@auth_bp.post("/api/password-reset/request")
+def request_password_reset():
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
+    email = (data.get("email") or "").strip().lower()
+    user = User.query.filter_by(email=email).first()
+
+    if user and user.is_active:
+        raw_token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+        PasswordResetToken.query.filter_by(user_id=user.id, used_at=None).delete()
+        db.session.add(PasswordResetToken(
+            user_id=user.id,
+            token_hash=token_hash,
+            expires_at=utc_now() + timedelta(hours=1),
+        ))
+        db.session.commit()
+        reset_url = url_for("auth.complete_password_reset", token=raw_token, _external=True)
+        smtp_host = current_app.config.get("SMTP_HOST")
+        if smtp_host:
+            mail = EmailMessage()
+            mail["From"] = current_app.config.get("SMTP_USERNAME") or "noreply@eventflow.local"
+            mail["To"] = user.email
+            mail["Subject"] = "EventFlow şifre sıfırlama"
+            mail.set_content(
+                "Şifrenizi sıfırlamak için bu bağlantıyı kullanın:\n"
+                f"{reset_url}\n\nBu bağlantı 1 saat geçerlidir."
+            )
+            try:
+                with smtplib.SMTP(
+                    smtp_host,
+                    current_app.config["SMTP_PORT"],
+                    timeout=10,
+                ) as server:
+                    if current_app.config["SMTP_USE_TLS"]:
+                        server.starttls()
+                    if current_app.config.get("SMTP_USERNAME"):
+                        server.login(
+                            current_app.config["SMTP_USERNAME"],
+                            current_app.config["SMTP_PASSWORD"] or "",
+                        )
+                    server.send_message(mail)
+            except (smtplib.SMTPException, OSError):
+                pass
+    else:
+        reset_url = None
+
+    return jsonify({
+        "message": "Eğer hesap kayıtlıysa şifre sıfırlama bağlantısı gönderildi.",
+        "reset_url": reset_url if current_app.testing else None,
+    })
+
+
+@auth_bp.get("/password-reset")
+def password_reset_page():
+    return render_template("auth/password_reset.html")
+
+
+@auth_bp.get("/password-reset/<token>")
+def complete_password_reset(token):
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    reset = PasswordResetToken.query.filter_by(token_hash=token_hash).first()
+    now = utc_now()
+    if not reset or reset.used_at or as_aware(reset.expires_at) <= now:
+        return render_template("auth/password_reset_invalid.html"), 400
+    return render_template("auth/password_reset_confirm.html", token=token)
+
+
+@auth_bp.post("/api/password-reset/confirm")
+def confirm_password_reset():
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
+    token = data.get("token")
+    password = data.get("password")
+    if not isinstance(token, str) or not isinstance(password, str):
+        return jsonify({"errors": ["Geçersiz sıfırlama bilgisi."]}), 400
+    if len(password) < 8 or len(password) > 128:
+        return jsonify({"errors": ["Şifre 8-128 karakter arasında olmalıdır."]}), 400
+
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    reset = PasswordResetToken.query.filter_by(token_hash=token_hash).first()
+    if not reset or reset.used_at or as_aware(reset.expires_at) <= utc_now():
+        return jsonify({"error": "Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş."}), 400
+
+    reset.used_at = utc_now()
+    reset.user.password_hash = generate_password_hash(password)
+    db.session.commit()
+    audit(reset.user_id, "password_reset", "user", reset.user_id)
+    db.session.commit()
+    return jsonify({"message": "Şifreniz sıfırlandı. Yeni şifrenizle giriş yapabilirsiniz."})
+
+
 @auth_bp.get("/api/me")
 def me():
     user_id = session.get("user_id")
@@ -269,101 +377,16 @@ def me():
     )
 
 
-@auth_bp.get("/profile")
-@login_required
-def profile_page():
-    user = db.session.get(User, session["user_id"])
-    navigation = {
-        "student": "student",
-        "club_manager": "manager",
-        "coordinator": "coordinator",
-    }.get(user.role, "student")
-    return render_template("profile.html", navigation=navigation, profile_user=user)
-
-
-@auth_bp.get("/api/profile")
-@login_required
-def get_profile():
-    user = db.session.get(User, session["user_id"])
-    return jsonify({
-        "user": {
-            "id": user.id,
-            "full_name": user.full_name,
-            "email": user.email,
-            "role": user.role,
-            "is_active": user.is_active,
-            "created_at": user.created_at.isoformat(),
-        }
-    })
-
-
-@auth_bp.put("/api/profile")
-@login_required
-def update_profile():
-    data = request.get_json(silent=True) or {}
-    if not isinstance(data, dict):
-        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
-
-    user = db.session.get(User, session["user_id"])
-    errors = []
-    if "full_name" in data:
-        if not isinstance(data["full_name"], str):
-            errors.append("Ad soyad metin olmalıdır.")
-        else:
-            full_name = data["full_name"].strip()
-            if not full_name:
-                errors.append("Ad soyad alanı zorunludur.")
-            elif len(full_name) > 120:
-                errors.append("Ad soyad en fazla 120 karakter olabilir.")
-            else:
-                user.full_name = full_name
-                session["user_name"] = full_name
-
-    if errors:
-        db.session.rollback()
-        return jsonify({"errors": errors}), 400
-
-    db.session.commit()
-    return jsonify({"message": "Profil bilgileriniz güncellendi.", "user": {
-        "id": user.id,
-        "full_name": user.full_name,
-        "email": user.email,
-        "role": user.role,
-    }})
-
-
-@auth_bp.put("/api/profile/password")
-@login_required
-def change_password():
-    data = request.get_json(silent=True) or {}
-    if not isinstance(data, dict):
-        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
-
-    current_password = data.get("current_password")
-    new_password = data.get("new_password")
-    if not isinstance(current_password, str) or not isinstance(new_password, str):
-        return jsonify({"errors": ["Şifre alanları metin olmalıdır."]}), 400
-
-    user = db.session.get(User, session["user_id"])
-    if not check_password_hash(user.password_hash, current_password):
-        return jsonify({"error": "Mevcut şifreniz hatalı."}), 400
-    if len(new_password) < 8:
-        return jsonify({"errors": ["Yeni şifre en az 8 karakter olmalıdır."]}), 400
-    if len(new_password) > 128:
-        return jsonify({"errors": ["Yeni şifre en fazla 128 karakter olmalıdır."]}), 400
-    if new_password == current_password:
-        return jsonify({"errors": ["Yeni şifre mevcut şifreyle aynı olamaz."]}), 400
-
-    user.password_hash = generate_password_hash(new_password)
-    db.session.commit()
-    return jsonify({"message": "Şifreniz güncellendi."})
 
 
 @auth_bp.get("/api/users")
 @roles_required("coordinator")
 def list_users():
     role = (request.args.get("role") or "").strip()
-    query = User.query.filter_by(is_active=True)
+    include_inactive = (request.args.get("include_inactive") or "").lower() == "true"
+    query = User.query
+    if not include_inactive:
+        query = query.filter_by(is_active=True)
     if role:
         if role not in ("student", "club_manager", "coordinator"):
             return jsonify({"errors": ["Geçersiz kullanıcı rolü."]}), 400
@@ -374,4 +397,46 @@ def list_users():
         "full_name": user.full_name,
         "email": user.email,
         "role": user.role,
+        "is_active": user.is_active,
     } for user in users]})
+
+
+@auth_bp.put("/api/users/<int:user_id>/status")
+@roles_required("coordinator")
+def update_user_status(user_id):
+    target = db.session.get(User, user_id)
+    if target is None:
+        return jsonify({"error": "Kullanıcı bulunamadı."}), 404
+    data = request.get_json(silent=True) or {}
+    is_active = data.get("is_active") if isinstance(data, dict) else None
+    if not isinstance(is_active, bool):
+        return jsonify({"errors": ["is_active boolean olmalıdır."]}), 400
+    current_user_id = session.get("user_id")
+    if target.id == current_user_id and not is_active:
+        return jsonify({"error": "Kendi koordinatör hesabınızı pasife alamazsınız."}), 400
+    target.is_active = is_active
+    db.session.commit()
+    audit(current_user_id, "update_user_status", "user", target.id, {
+        "is_active": is_active,
+    })
+    db.session.commit()
+    return jsonify({"message": "Kullanıcı durumu güncellendi.", "user": {
+        "id": target.id,
+        "is_active": target.is_active,
+    }})
+
+
+@auth_bp.get("/api/audit")
+@roles_required("coordinator")
+def list_audit_logs():
+    limit = min(max(int(request.args.get("limit", "100")), 1), 500)
+    logs = AuditLog.query.order_by(AuditLog.created_at.desc()).limit(limit).all()
+    return jsonify({"logs": [{
+        "id": log.id,
+        "actor_name": log.actor.full_name if log.actor else "Sistem",
+        "action": log.action,
+        "target_type": log.target_type,
+        "target_id": log.target_id,
+        "detail": log.detail,
+        "created_at": log.created_at.isoformat(),
+    } for log in logs]})

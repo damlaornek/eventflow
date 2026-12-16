@@ -18,6 +18,9 @@ def create_app(config_class=Config):
     app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
     app.config.setdefault("SESSION_COOKIE_SECURE", False)
     app.config.setdefault("MAX_CONTENT_LENGTH", 2 * 1024 * 1024)
+    app.config.setdefault("SUPPORT_EMAIL", "destek@anadolu.edu.tr")
+    app.config.setdefault("SMTP_PORT", 587)
+    app.config.setdefault("SMTP_USE_TLS", True)
 
     if not app.config.get("SECRET_KEY") or app.config["SECRET_KEY"] in (
         "dev-only-change-me",
@@ -61,6 +64,7 @@ def create_app(config_class=Config):
     from app.routes.clubs import clubs_bp
     from app.routes.event_pages import event_pages_bp
     from app.routes.dashboard_pages import dashboard_pages_bp
+    from app.routes.support import support_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -69,11 +73,14 @@ def create_app(config_class=Config):
     app.register_blueprint(clubs_bp)
     app.register_blueprint(applications_bp)
     app.register_blueprint(dashboard_pages_bp)
+    app.register_blueprint(support_bp)
 
     with app.app_context():
         db.create_all()
         from app.schema import upgrade_club_manager_schema
+        from app.schema import upgrade_account_and_club_schema
 
         upgrade_club_manager_schema(db.engine)
+        upgrade_account_and_club_schema(db.engine)
 
     return app
