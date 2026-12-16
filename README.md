@@ -6,7 +6,7 @@ EventFlow is a university-focused platform for discovering events and managing c
 
 ## MVP scope
 
-- Role-based accounts: student, club manager, coordinator/admin
+- Role-based accounts: student, club manager, coordinator
 - Club managers create events and submit them for approval
 - Coordinators approve or reject submitted events
 - Students browse approved events and apply
@@ -75,7 +75,7 @@ python run.py
 
 ### Kimlik Doğrulama (`auth`)
 
-- `POST /register` — Yeni öğrenci veya kulüp yöneticisi kaydı
+- `POST /register` — Yeni kayıt her zaman `student` rolünde açar
 - `POST /login` — Giriş yapma ve oturum başlatma
 - `POST /logout` — Oturumu kapatma
 - `GET /api/me` — Giriş yapmış kullanıcının bilgilerini ve rolünü döndürür
@@ -84,16 +84,21 @@ python run.py
 
 - `GET /api/events` — Rol bazlı etkinlik listesi (öğrenciler sadece `approved` olanları görür)
 - `GET /api/events/<id>` — Etkinlik detayı
-- `POST /api/events` — Yeni etkinlik oluşturma (`club_manager`, `coordinator`, `admin`)
+- `POST /api/events` — Yeni etkinlik oluşturma (`club_manager`, `coordinator`)
 - `PUT /api/events/<id>` — Etkinlik güncelleme
 - `DELETE /api/events/<id>` — Etkinlik silme
-- `POST /api/events/<id>/review` — Etkinliği onaylama veya reddetme (`coordinator`, `admin`)
+- `POST /api/events/<id>/review` — Etkinliği onaylama veya reddetme (`coordinator`)
 
 ### Başvurular ve Özet (`applications`)
 
 - `POST /api/events/<id>/apply` — Öğrencinin onaylı etkinliğe başvurması (mükerrer ve kontenjan kontrollü)
 - `GET /api/my-applications` — Öğrencinin kendi başvuruları ve durumları
-- `GET /api/events/<id>/applications` — Etkinliğe gelen başvuruları listeleme (`club_manager`, `coordinator`, `admin`)
+- `GET /api/events/<id>/applications` — Etkinliğe gelen başvuruları listeleme (`club_manager`, `coordinator`)
+- `GET /api/clubs` — Kulüp listesini görüntüleme
+- `POST /api/clubs/import` — Resmî kulüp listesini JSON `{ "clubs": [{ "name", "description" }] }` veya `text/csv` (`name,description` başlıklı UTF-8 CSV) biçiminde içe aktarma (`coordinator`)
+- `PUT /api/clubs/<id>` — Kulüp adını/açıklamasını güncelleme; kulüp yöneticisi yalnızca kendi kulübünü düzenleyebilir
+- `POST /api/clubs/<id>/manager` — Kulübe tek yöneticiyi atama (`coordinator`, `{ "user_id": <id> }`)
+- `DELETE /api/clubs/<id>/manager` — Kulüp yöneticiliğini kaldırma (`coordinator`)
 - `POST /api/applications/<id>/status` — Başvuruyu onaylama veya reddetme (`approved` / `rejected`)
 - `GET /api/dashboard/summary` — Öğrenci, kulüp yöneticisi ve koordinatör için özet sayılar
 

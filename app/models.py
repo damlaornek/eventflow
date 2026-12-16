@@ -5,6 +5,12 @@ from app.extensions import db
 
 class User(db.Model):
     __tablename__ = "users"
+    __table_args__ = (
+        db.CheckConstraint(
+            "role IN ('student', 'club_manager', 'coordinator')",
+            name="ck_users_role",
+        ),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(120), nullable=False)
@@ -24,11 +30,14 @@ class User(db.Model):
 
 class Club(db.Model):
     __tablename__ = "clubs"
+    __table_args__ = (
+        db.UniqueConstraint("manager_id", name="uq_clubs_manager"),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text)
-    manager_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    manager_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
 
     manager = db.relationship("User", back_populates="managed_clubs")
     events = db.relationship("Event", back_populates="club")
