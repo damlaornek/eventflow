@@ -1,5 +1,6 @@
 from pathlib import Path
 import secrets
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 from flask import Flask, abort, request, session
@@ -16,6 +17,7 @@ def create_app(config_class=Config):
     app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
     app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
     app.config.setdefault("SESSION_COOKIE_SECURE", False)
+    app.config.setdefault("MAX_CONTENT_LENGTH", 2 * 1024 * 1024)
 
     if not app.config.get("SECRET_KEY") or app.config["SECRET_KEY"] in (
         "dev-only-change-me",
@@ -28,6 +30,11 @@ def create_app(config_class=Config):
     def protect_html_forms():
         if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
             return None
+        origin = request.headers.get("Origin")
+        if origin:
+            origin_host = urlsplit(origin).netloc
+            if origin_host and origin_host.casefold() != request.host.casefold():
+                abort(403)
         if request.is_json or request.path.startswith("/api/"):
             return None
         token = session.get("csrf_token")

@@ -32,6 +32,7 @@ class Club(db.Model):
     __tablename__ = "clubs"
     __table_args__ = (
         db.UniqueConstraint("manager_id", name="uq_clubs_manager"),
+        db.UniqueConstraint("name", name="uq_clubs_name"),
     )
 
     id = db.Column(db.Integer, primary_key=True)
@@ -45,6 +46,12 @@ class Club(db.Model):
 
 class Event(db.Model):
     __tablename__ = "events"
+    __table_args__ = (
+        db.CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected')",
+            name="ck_events_status",
+        ),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(180), nullable=False)
@@ -71,6 +78,10 @@ class EventApplication(db.Model):
     __tablename__ = "event_applications"
     __table_args__ = (
         db.UniqueConstraint("event_id", "student_id", name="uq_event_student"),
+        db.CheckConstraint(
+            "status IN ('submitted', 'approved', 'rejected')",
+            name="ck_event_applications_status",
+        ),
     )
 
     id = db.Column(db.Integer, primary_key=True)
@@ -85,3 +96,17 @@ class EventApplication(db.Model):
 
     event = db.relationship("Event", back_populates="applications")
     student = db.relationship("User", back_populates="applications")
+
+
+class LoginAttempt(db.Model):
+    __tablename__ = "login_attempts"
+    __table_args__ = (
+        db.UniqueConstraint("ip_address", "email", name="uq_login_attempt_ip_email"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    ip_address = db.Column(db.String(45), nullable=False)
+    email = db.Column(db.String(255), nullable=False, index=True)
+    attempt_count = db.Column(db.Integer, nullable=False, default=0)
+    first_attempt_at = db.Column(db.DateTime(timezone=True), nullable=False)
+    locked_until = db.Column(db.DateTime(timezone=True))

@@ -16,6 +16,13 @@ def upgrade_club_manager_schema(engine):
         index.get("column_names") == ["manager_id"] and index.get("unique")
         for index in inspector.get_indexes("clubs")
     )
+    has_unique_name = any(
+        constraint.get("column_names") == ["name"]
+        for constraint in inspector.get_unique_constraints("clubs")
+    ) or any(
+        index.get("column_names") == ["name"] and index.get("unique")
+        for index in inspector.get_indexes("clubs")
+    )
 
     if not manager_column["nullable"] and engine.dialect.name == "sqlite":
         _upgrade_sqlite_clubs(engine)
@@ -34,6 +41,10 @@ def upgrade_club_manager_schema(engine):
             connection.exec_driver_sql(
                 "CREATE UNIQUE INDEX uq_clubs_manager ON clubs (manager_id)"
             )
+        if not has_unique_name:
+            connection.exec_driver_sql(
+                "CREATE UNIQUE INDEX uq_clubs_name ON clubs (name)"
+            )
 
 
 def _upgrade_sqlite_clubs(engine):
@@ -51,6 +62,7 @@ def _upgrade_sqlite_clubs(engine):
                 description TEXT,
                 manager_id INTEGER,
                 CONSTRAINT uq_clubs_manager UNIQUE (manager_id),
+                CONSTRAINT uq_clubs_name UNIQUE (name),
                 FOREIGN KEY(manager_id) REFERENCES users (id)
             )
             """

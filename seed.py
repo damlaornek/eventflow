@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timedelta, timezone
 
 from werkzeug.security import generate_password_hash
@@ -10,13 +11,31 @@ from app.models import Club, Event, User
 app = create_app()
 
 with app.app_context():
+    environment = os.getenv("ENVIRONMENT", "development").strip().lower()
+    if environment == "production" and os.getenv("ALLOW_DEMO_SEED", "").lower() != "true":
+        raise RuntimeError(
+            "Üretim ortamında demo seed çalıştırılamaz. "
+            "Bunu bilerek yapmak için ALLOW_DEMO_SEED=true ayarlayın."
+        )
+    if environment == "production":
+        required_passwords = (
+            "SEED_COORDINATOR_PASSWORD",
+            "SEED_MANAGER_PASSWORD",
+            "SEED_STUDENT_PASSWORD",
+        )
+        missing = [name for name in required_passwords if not os.getenv(name)]
+        if missing:
+            raise RuntimeError(
+                "Üretim demo seed için eksik ortam değişkenleri: " + ", ".join(missing)
+            )
+
     db.create_all()
 
     accounts = {
-        "admin@uni.edu.tr": ("Sistem Koordinatörü", "Admin1234!", "coordinator"),
-        "kulup@uni.edu.tr": ("Teknoloji Kulübü Yöneticisi", "Kulup1234!", "club_manager"),
-        "ogrenci1@uni.edu.tr": ("Ayşe Öğrenci", "Ogrenci123!", "student"),
-        "ogrenci2@uni.edu.tr": ("Mehmet Öğrenci", "Ogrenci123!", "student"),
+        "admin@uni.edu.tr": ("Sistem Koordinatörü", os.getenv("SEED_COORDINATOR_PASSWORD", "Admin1234!"), "coordinator"),
+        "kulup@uni.edu.tr": ("Teknoloji Kulübü Yöneticisi", os.getenv("SEED_MANAGER_PASSWORD", "Kulup1234!"), "club_manager"),
+        "ogrenci1@uni.edu.tr": ("Ayşe Öğrenci", os.getenv("SEED_STUDENT_PASSWORD", "Ogrenci123!"), "student"),
+        "ogrenci2@uni.edu.tr": ("Mehmet Öğrenci", os.getenv("SEED_STUDENT_PASSWORD", "Ogrenci123!"), "student"),
     }
 
     users = {}

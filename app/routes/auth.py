@@ -1,17 +1,36 @@
 from functools import wraps
-from time import monotonic
+from datetime import datetime, timedelta, timezone
 import re
 
+from flask import current_app
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
+from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
-from app.models import User
+from app.models import LoginAttempt, User
 
 auth_bp = Blueprint("auth", __name__)
 
-LOGIN_ATTEMPTS = {}
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+
+def is_university_email(email):
+    domain = email.rpartition("@")[2].casefold()
+    allowed_domain = current_app.config["UNIVERSITY_EMAIL_DOMAIN"].strip().casefold()
+    return domain == allowed_domain or domain.endswith(f".{allowed_domain}")
+
+
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
+def as_aware(value):
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
 
 
 def login_required(view_func):
@@ -53,10 +72,16 @@ def roles_required(*allowed_roles):
 @auth_bp.post("/register")
 def register():
     data = (request.get_json(silent=True) or {}) if request.is_json else request.form
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
 
-    full_name = (data.get("full_name") or "").strip()
-    email = (data.get("email") or "").strip().lower()
-    password = data.get("password") or ""
+    raw_full_name = data.get("full_name")
+    raw_email = data.get("email")
+    raw_password = data.get("password")
+    full_name = raw_full_name.strip() if isinstance(raw_full_name, str) else ""
+    email = raw_email.strip().lower() if isinstance(raw_email, str) else ""
+    password = raw_password if isinstance(raw_password, str) else ""
+    accepted_terms = data.get("accepted_terms", data.get("terms", False))
     role = "student"
 
     errors = []
@@ -64,8 +89,14 @@ def register():
         errors.append("Ad soyad alanı zorunludur.")
     if not email or not EMAIL_PATTERN.match(email):
         errors.append("Geçerli bir e-posta adresi giriniz.")
+    elif not is_university_email(email):
+        errors.append("Kayıt için üniversite e-posta adresi kullanmalısınız.")
     if len(password) < 8:
         errors.append("Şifre en az 8 karakter olmalıdır.")
+    if len(password) > 128:
+        errors.append("Şifre en fazla 128 karakter olmalıdır.")
+    if accepted_terms not in (True, "true", "on", 1):
+        errors.append("Kullanım koşullarını kabul etmelisiniz.")
     if not errors and User.query.filter_by(email=email).first():
         errors.append("Bu e-posta adresi ile zaten bir hesap mevcut.")
 
@@ -83,7 +114,14 @@ def register():
         role=role,
     )
     db.session.add(user)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        if request.is_json:
+            return jsonify({"errors": ["Bu e-posta adresi ile zaten bir hesap mevcut."]}), 400
+        flash("Bu e-posta adresi ile zaten bir hesap mevcut.", "error")
+        return redirect(url_for("main.register"))
 
     session["user_id"] = user.id
     session["user_role"] = user.role
@@ -112,25 +150,52 @@ def register():
 @auth_bp.post("/login")
 def login():
     data = (request.get_json(silent=True) or {}) if request.is_json else request.form
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
 
-    email = (data.get("email") or "").strip().lower()
-    password = data.get("password") or ""
+    raw_email = data.get("email")
+    raw_password = data.get("password")
+    email = raw_email.strip().lower() if isinstance(raw_email, str) else ""
+    password = raw_password if isinstance(raw_password, str) else ""
+    ip_address = request.remote_addr or "unknown"
+    now = utc_now()
 
-    now = monotonic()
-    attempt_key = (request.remote_addr or "unknown", email)
-    attempts, first_attempt = LOGIN_ATTEMPTS.get(attempt_key, (0, now))
-    if now - first_attempt > 900:
-        attempts, first_attempt = 0, now
-    attempts += 1
-    LOGIN_ATTEMPTS[attempt_key] = (attempts, first_attempt)
-    if attempts > 5:
+    attempt = LoginAttempt.query.filter_by(ip_address=ip_address, email=email).first()
+    if attempt:
+        first_attempt = as_aware(attempt.first_attempt_at)
+        locked_until = as_aware(attempt.locked_until)
+        if first_attempt and now - first_attempt > timedelta(minutes=15):
+            attempt.attempt_count = 0
+            attempt.first_attempt_at = now
+            attempt.locked_until = None
+        if locked_until and now < locked_until:
+            db.session.commit()
+            if request.is_json:
+                return jsonify({"error": "Çok fazla giriş denemesi yaptınız. 15 dakika sonra tekrar deneyin."}), 429
+            flash("Çok fazla giriş denemesi yaptınız. 15 dakika sonra tekrar deneyin.", "error")
+            return redirect(url_for("main.login"))
+    else:
+        attempt = LoginAttempt(
+            ip_address=ip_address,
+            email=email,
+            attempt_count=0,
+            first_attempt_at=now,
+        )
+        db.session.add(attempt)
+
+    if attempt.attempt_count >= 5:
         if request.is_json:
             return jsonify({"error": "Çok fazla giriş denemesi yaptınız. 15 dakika sonra tekrar deneyin."}), 429
         flash("Çok fazla giriş denemesi yaptınız. 15 dakika sonra tekrar deneyin.", "error")
         return redirect(url_for("main.login"))
 
     user = User.query.filter_by(email=email).first()
-    if not user or not user.is_active or not check_password_hash(user.password_hash, password):
+    password_valid = bool(user and user.is_active and check_password_hash(user.password_hash, password))
+    if not password_valid:
+        attempt.attempt_count += 1
+        if attempt.attempt_count >= 5:
+            attempt.locked_until = now + timedelta(minutes=15)
+        db.session.commit()
         if request.is_json:
             return jsonify({"error": "E-posta veya şifre hatalı."}), 401
         flash("E-posta veya şifre hatalı.", "error")
@@ -139,7 +204,8 @@ def login():
     session["user_id"] = user.id
     session["user_role"] = user.role
     session["user_name"] = user.full_name
-    LOGIN_ATTEMPTS.pop(attempt_key, None)
+    db.session.delete(attempt)
+    db.session.commit()
 
     if request.is_json:
         return jsonify(

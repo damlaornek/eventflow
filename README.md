@@ -108,5 +108,10 @@ python run.py
 - HTML form işlemleri oturum tabanlı CSRF token ile korunur.
 - Oturum cookie değerleri `HttpOnly` ve `SameSite=Lax` olarak ayarlanır.
 - Giriş denemeleri aynı IP ve e-posta için 15 dakika içinde 5 denemeyle sınırlandırılır.
+- Giriş denemeleri ve kilit süresi süreçler arası kalıcı olarak `login_attempts` tablosunda saklanır.
+- Yeni kayıtlarda üniversite e-posta alanı ve kullanım koşulları sunucu tarafında doğrulanır.
+- API mutasyonları JSON gövde, kaynak Host/Origin ve 2 MB istek boyutu sınırı ile korunur.
+- Etkinlik kontenjanı, mükerrer başvuru ve kabul edilen başvuru sayıları veritabanı işlemlerinde kilitlenerek kontrol edilir.
+- Üretim ortamında demo seed varsayılan olarak engellenir; açıkça `ALLOW_DEMO_SEED=true` ve seed parola değişkenleri ile çalıştırılabilir.
 - Çıkış işlemi yalnızca `POST /logout` üzerinden yapılır.
 - Kulüp yöneticileri yalnızca kendi kulüplerinin etkinlik ve başvurularına erişebilir.

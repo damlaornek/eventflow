@@ -3,6 +3,7 @@ from datetime import datetime
 from io import StringIO
 
 from flask import Blueprint, jsonify, request, session
+from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models import Club, Event, EventApplication, User
@@ -301,13 +302,18 @@ def create_event():
         return error
 
     data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
     title = (data.get("title") or "").strip()
     description = (data.get("description") or "").strip()
     location = (data.get("location") or "").strip()
     starts_at = parse_datetime(data.get("starts_at"))
 
     try:
-        capacity = int(data["capacity"]) if data.get("capacity") not in (None, "") else None
+        raw_capacity = data.get("capacity")
+        capacity = int(raw_capacity) if raw_capacity not in (None, "") else None
+        if isinstance(raw_capacity, bool) or isinstance(raw_capacity, float):
+            raise ValueError
     except (TypeError, ValueError):
         capacity = -1
 
@@ -318,6 +324,12 @@ def create_event():
         errors.append("Açıklama zorunludur.")
     if not location:
         errors.append("Konum zorunludur.")
+    if len(title) > 180:
+        errors.append("Etkinlik adı en fazla 180 karakter olabilir.")
+    if len(description) > 5000:
+        errors.append("Açıklama en fazla 5000 karakter olabilir.")
+    if len(location) > 180:
+        errors.append("Konum en fazla 180 karakter olabilir.")
     if not starts_at:
         errors.append("Geçerli bir başlangıç tarihi giriniz.")
     if capacity is not None and capacity < 1:
@@ -379,12 +391,26 @@ def update_event(event_id):
             return jsonify({"error": "Bu etkinliği güncelleme yetkiniz yok."}), 403
 
     data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
     if "title" in data:
-        event.title = (data["title"] or "").strip()
+        if not isinstance(data["title"], str):
+            return jsonify({"errors": ["Etkinlik adı metin olmalıdır."]}), 400
+        event.title = data["title"].strip()
+        if len(event.title) > 180:
+            return jsonify({"errors": ["Etkinlik adı en fazla 180 karakter olabilir."]}), 400
     if "description" in data:
-        event.description = (data["description"] or "").strip()
+        if not isinstance(data["description"], str):
+            return jsonify({"errors": ["Açıklama metin olmalıdır."]}), 400
+        event.description = data["description"].strip()
+        if len(event.description) > 5000:
+            return jsonify({"errors": ["Açıklama en fazla 5000 karakter olabilir."]}), 400
     if "location" in data:
-        event.location = (data["location"] or "").strip()
+        if not isinstance(data["location"], str):
+            return jsonify({"errors": ["Konum metin olmalıdır."]}), 400
+        event.location = data["location"].strip()
+        if len(event.location) > 180:
+            return jsonify({"errors": ["Konum en fazla 180 karakter olabilir."]}), 400
     if "starts_at" in data:
         starts_at = parse_datetime(data.get("starts_at"))
         if not starts_at:
@@ -392,6 +418,8 @@ def update_event(event_id):
         event.starts_at = starts_at
     if "capacity" in data:
         try:
+            if isinstance(data["capacity"], bool) or isinstance(data["capacity"], float):
+                raise ValueError
             event.capacity = int(data["capacity"])
         except (TypeError, ValueError):
             return jsonify({"errors": ["Kontenjan geçerli bir sayı olmalıdır."]}), 400
@@ -400,6 +428,9 @@ def update_event(event_id):
         return jsonify({"errors": ["Etkinlik adı, açıklama ve konum boş olamaz."]}), 400
     if event.capacity is not None and event.capacity < 1:
         return jsonify({"errors": ["Kontenjan en az 1 olmalıdır."]}), 400
+    approved_count = sum(application.status == "approved" for application in event.applications)
+    if event.capacity is not None and event.capacity < approved_count:
+        return jsonify({"errors": ["Kontenjan kabul edilmiş başvuru sayısından az olamaz."]}), 400
 
     if user.role == "club_manager" and event.status == "approved":
         event.status = "pending"
@@ -440,12 +471,19 @@ def review_event(event_id):
         return jsonify({"error": "Etkinlik bulunamadı."}), 404
 
     data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
     status = data.get("status")
     if status not in ("approved", "rejected"):
         return jsonify({"errors": ["Durum approved veya rejected olmalıdır."]}), 400
+    rejection_reason = (data.get("rejection_reason") or "").strip()
+    if status == "rejected" and not rejection_reason:
+        return jsonify({"errors": ["Red açıklaması zorunludur."]}), 400
+    if len(rejection_reason) > 1000:
+        return jsonify({"errors": ["Red açıklaması en fazla 1000 karakter olabilir."]}), 400
 
     event.status = status
-    event.rejection_reason = (data.get("rejection_reason") or "").strip() if status == "rejected" else None
+    event.rejection_reason = rejection_reason if status == "rejected" else None
     db.session.commit()
     return jsonify({"message": "Etkinlik incelendi.", "event": event_json(event)})
 
@@ -456,7 +494,7 @@ def apply_event(event_id):
     if error:
         return error
 
-    event = db.session.get(Event, event_id)
+    event = db.session.get(Event, event_id, with_for_update=True)
     if not event:
         return jsonify({"error": "Etkinlik bulunamadı."}), 404
     if event.status != "approved":
@@ -471,7 +509,11 @@ def apply_event(event_id):
 
     application = EventApplication(event_id=event.id, student_id=user.id, status="submitted")
     db.session.add(application)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"error": "Bu etkinliğe zaten başvurmuşsunuz."}), 400
     return jsonify({"message": "Başvurunuz alındı.", "application": application_json(application)}), 201
 
 
@@ -506,7 +548,7 @@ def event_applications(event_id):
 
 @events_bp.post("/api/applications/<int:application_id>/status")
 def application_status(application_id):
-    application = db.session.get(EventApplication, application_id)
+    application = db.session.get(EventApplication, application_id, with_for_update=True)
     if not application:
         return jsonify({"error": "Başvuru bulunamadı."}), 404
 
@@ -520,13 +562,16 @@ def application_status(application_id):
             return jsonify({"error": "Bu başvuruyu güncelleme yetkiniz yok."}), 403
 
     data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
     status = data.get("status")
     if status not in ("approved", "rejected"):
         return jsonify({"errors": ["Durum approved veya rejected olmalıdır."]}), 400
 
     if status == "approved" and application.status != "approved":
+        event = db.session.get(Event, application.event_id, with_for_update=True)
         approved_count = EventApplication.query.filter_by(event_id=application.event_id, status="approved").count()
-        if application.event.capacity is not None and approved_count >= application.event.capacity:
+        if event.capacity is not None and approved_count >= event.capacity:
             return jsonify({"error": "Etkinlik kontenjanı dolmuştur."}), 400
 
     application.status = status

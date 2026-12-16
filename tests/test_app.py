@@ -13,6 +13,7 @@ class TestConfig:
     SECRET_KEY = "test-secret"
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    UNIVERSITY_EMAIL_DOMAIN = "test.local"
 
 
 def make_app():
@@ -43,6 +44,7 @@ def test_register_login_and_me():
         "email": "student@test.local",
         "password": "Secret123",
         "role": "student",
+        "accepted_terms": True,
     })
     assert response.status_code == 201
     assert response.json["user"]["role"] == "student"
@@ -62,6 +64,7 @@ def test_registration_cannot_choose_club_manager_role():
         "email": "manager-attempt@test.local",
         "password": "Secret123",
         "role": "club_manager",
+        "accepted_terms": True,
     })
 
     assert response.status_code == 201
@@ -417,6 +420,7 @@ def test_html_csrf_logout_post_and_invalid_email():
         "email": "invalid-email",
         "password": "Secret123",
         "role": "student",
+        "terms": "on",
     })
     assert missing_token.status_code == 403
 
@@ -426,6 +430,7 @@ def test_html_csrf_logout_post_and_invalid_email():
         "password": "Secret123",
         "role": "student",
         "csrf_token": match.group(1),
+        "terms": "on",
     })
     assert invalid_email.status_code == 302
 
@@ -537,3 +542,145 @@ def test_club_pages_use_database_clubs_and_approved_events():
     html = detail.get_data(as_text=True)
     assert "Onaylı Etkinlik" in html
     assert "Bekleyen Etkinlik" not in html
+
+
+def test_registration_requires_terms_and_university_email():
+    app = make_app()
+    client = app.test_client()
+
+    missing_terms = client.post("/register", json={
+        "full_name": "Koşul Eksik",
+        "email": "terms@test.local",
+        "password": "Secret123",
+        "accepted_terms": False,
+    })
+    assert missing_terms.status_code == 400
+
+    wrong_domain = client.post("/register", json={
+        "full_name": "Yanlış Alan",
+        "email": "wrong@gmail.com",
+        "password": "Secret123",
+        "accepted_terms": True,
+    })
+    assert wrong_domain.status_code == 400
+
+
+def test_failed_logins_are_persistently_locked():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import LoginAttempt, User
+
+        db.session.add(User(
+            full_name="Kilitleme Kullanıcısı",
+            email="lock@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="student",
+        ))
+        db.session.commit()
+
+    client = app.test_client()
+    for _ in range(5):
+        response = client.post("/login", json={
+            "email": "lock@test.local",
+            "password": "Yanlis123",
+        })
+        assert response.status_code in (401, 429)
+
+    locked = client.post("/login", json={
+        "email": "lock@test.local",
+        "password": "Secret123",
+    })
+    assert locked.status_code == 429
+
+    with app.app_context():
+        assert LoginAttempt.query.filter_by(email="lock@test.local").count() == 1
+
+
+def test_event_rejection_requires_reason_and_capacity_cannot_drop_below_approved():
+    app = make_app()
+    with app.app_context():
+        from app.extensions import db
+        from app.models import Club, Event, EventApplication, User
+
+        coordinator = User(
+            full_name="Koordinatör",
+            email="review@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="coordinator",
+        )
+        manager = User(
+            full_name="Yönetici",
+            email="capacity@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="club_manager",
+        )
+        student = User(
+            full_name="Öğrenci",
+            email="capacity-student@test.local",
+            password_hash=generate_password_hash("Secret123"),
+            role="student",
+        )
+        db.session.add_all([coordinator, manager, student])
+        db.session.flush()
+        club = Club(name="Kontenjan Kulübü", description="Test", manager_id=manager.id)
+        db.session.add(club)
+        db.session.flush()
+        event = Event(
+            title="Kontenjan Testi",
+            description="Açıklama",
+            location="Salon",
+            starts_at=datetime(2027, 1, 10, 10, 0, tzinfo=timezone.utc),
+            capacity=2,
+            status="approved",
+            club_id=club.id,
+        )
+        db.session.add(event)
+        db.session.flush()
+        db.session.add(EventApplication(
+            event_id=event.id,
+            student_id=student.id,
+            status="approved",
+        ))
+        db.session.commit()
+        event_id = event.id
+
+    client = app.test_client()
+    client.post("/login", json={"email": "review@test.local", "password": "Secret123"})
+    missing_reason = client.post(f"/api/events/{event_id}/review", json={"status": "rejected"})
+    assert missing_reason.status_code == 400
+
+    client.post("/logout", json={})
+    client.post("/login", json={"email": "capacity@test.local", "password": "Secret123"})
+    too_low = client.put(f"/api/events/{event_id}", json={"capacity": 0})
+    assert too_low.status_code == 400
+
+
+def test_cross_origin_mutation_is_rejected():
+    app = make_app()
+    client = app.test_client()
+
+    response = client.post(
+        "/register",
+        json={
+            "full_name": "Origin Test",
+            "email": "origin@test.local",
+            "password": "Secret123",
+            "accepted_terms": True,
+        },
+        headers={"Origin": "https://evil.example"},
+    )
+    assert response.status_code == 403
+
+
+def test_registration_rejects_invalid_field_types():
+    app = make_app()
+    client = app.test_client()
+
+    response = client.post("/register", json={
+        "full_name": ["Geçersiz"],
+        "email": ["gecersiz@test.local"],
+        "password": ["Secret123"],
+        "accepted_terms": True,
+    })
+    assert response.status_code == 400

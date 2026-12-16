@@ -80,6 +80,7 @@
       if (mode === "register") {
         payload.full_name = values.name.trim();
         payload.role = "student";
+        payload.accepted_terms = values.terms;
       }
 
       submitting = true;

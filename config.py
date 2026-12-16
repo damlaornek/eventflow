@@ -11,3 +11,5 @@ class Config:
         f"sqlite:///{BASE_DIR / 'instance' / 'eventflow.db'}",
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    UNIVERSITY_EMAIL_DOMAIN = os.getenv("UNIVERSITY_EMAIL_DOMAIN", "anadolu.edu.tr")
+    SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
