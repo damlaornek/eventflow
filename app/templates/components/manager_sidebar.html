@@ -8,13 +8,16 @@
   <p class="sidebar-caption">KULÜP YÖNETİMİ</p>
   <nav class="sidebar-nav">
     <a class="sidebar-link" href="/manager"{% if request.path == '/manager' or request.path == '/__preview/nav/manager' %} aria-current="page"{% endif %}>Genel Bakış</a>
-    <a class="sidebar-link" href="/manager/events"{% if request.path == '/manager/events' %} aria-current="page"{% endif %}>Etkinliklerim</a>
+    <a class="sidebar-link" href="/manager/events"{% if request.path == '/manager/events' or request.path.endswith('/edit') %} aria-current="page"{% endif %}>Etkinliklerim</a>
     <a class="sidebar-link" href="/manager/events/new"{% if request.path == '/manager/events/new' %} aria-current="page"{% endif %}>Yeni Etkinlik</a>
-    <a class="sidebar-link" href="/manager/applications"{% if request.path.startswith('/manager/applications') %} aria-current="page"{% endif %}>Başvurular</a>
-    <a class="sidebar-link" href="/manager/club"{% if request.path.startswith('/manager/club') %} aria-current="page"{% endif %}>Kulüp Bilgileri</a>
+    <a class="sidebar-link" href="/manager/applications"{% if request.path.startswith('/manager/applications') or request.path.endswith('/applications') %} aria-current="page"{% endif %}>Başvurular</a>
+    <span class="sidebar-link sidebar-link--unavailable" aria-disabled="true" title="Bu backend sürümünde kulüp bilgisi endpointi bulunmuyor">Kulüp Bilgileri</span>
   </nav>
   <div class="sidebar-footer">
-    <a class="sidebar-link" href="/manager/profile">Profil</a>
-    <a class="sidebar-link sidebar-link--muted" href="/logout">Çıkış</a>
+    <span class="sidebar-link sidebar-link--unavailable" aria-disabled="true" title="Bu backend sürümünde profil endpointi bulunmuyor">Profil</span>
+    <form class="sidebar-logout-form" action="/logout" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="sidebar-link sidebar-link--muted" type="submit">Çıkış</button>
+    </form>
   </div>
 </aside>

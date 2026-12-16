@@ -102,7 +102,16 @@
 
         feedback.textContent = result.message || "İşlem başarılı. Yönlendiriliyorsun.";
         feedback.hidden = false;
-        window.location.assign("/events");
+        const destinations = {
+          student: "/events",
+          club_manager: "/manager",
+          coordinator: "/coordinator",
+        };
+        const returnTo = new URLSearchParams(window.location.search).get("next") || "";
+        const safeEventPath = /^\/events\/\d+$/.test(returnTo) ? returnTo : "";
+        window.location.assign(safeEventPath && result.user?.role === "student"
+          ? safeEventPath
+          : destinations[result.user?.role] || "/events");
       } catch (_error) {
         feedback.textContent = "Sunucuya şu anda ulaşılamıyor. Lütfen biraz sonra tekrar dene.";
         feedback.classList.add("auth-feedback--error");
@@ -130,11 +139,6 @@
         event.preventDefault();
         validateAndSubmit();
       }
-    });
-    page.querySelector("[data-password-help]")?.addEventListener("click", (event) => {
-      event.preventDefault();
-      feedback.textContent = "Parola yenileme özelliği kimlik doğrulama servisiyle birlikte eklenecek.";
-      feedback.hidden = false;
     });
   });
 })();

@@ -3,88 +3,116 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Üniversite etkinliklerini keşfet, başvuruları ve onay süreçlerini tek yerden yönet.">
-  <title>EventFlow | Üniversite Etkinlik Platformu</title>
+  <meta name="description" content="&Uuml;niversite etkinliklerini ke&#351;fet, ba&#351;vurular&#305; ve onay s&uuml;re&ccedil;lerini EventFlow &uuml;zerinden takip et.">
+  <title>EventFlow | &Uuml;niversite Etkinlik Platformu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v='landing-20261216') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='landing-20261216') }}">
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="/" aria-label="EventFlow ana sayfa"><span class="brand-mark">E</span> eventflow</a>
-    <nav class="nav-links" aria-label="Ana menü">
-      <a href="#how-it-works">Nasıl çalışır?</a>
-      <a href="#for-whom">Kimler için?</a>
+<body class="landing-page">
+  {% set role = session.get('user_role') %}
+  {% set dashboard_url = '/manager' if role == 'club_manager' else '/coordinator' if role == 'coordinator' else '/events' %}
+  <header class="landing-header">
+    <a class="landing-brand" href="/" aria-label="EventFlow ana sayfa">
+      <span class="landing-brand__mark" aria-hidden="true">E</span><span>EventFlow</span>
+    </a>
+    <nav class="landing-nav" aria-label="Ana navigasyon">
+      <a href="/events">Etkinlikler</a>
+      <a href="#how-it-works">Nas&#305;l &ccedil;al&#305;&#351;&#305;r?</a>
     </nav>
-    <div class="header-actions">
-      {% if session.get("user_id") %}
-        <span style="color:var(--green)">{{ session.get("user_name") }}</span>
-        <form method="post" action="/logout" style="display:inline">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button class="button button-small" type="submit">Çıkış yap</button>
-        </form>
+    <div class="landing-header__actions">
+      {% if session.get('user_id') %}
+        <a class="landing-text-link" href="{{ dashboard_url }}">Panelime git</a>
       {% else %}
-        <a class="login-link" href="/login">Giriş yap</a>
-        <a class="button button-small" href="/register">Hemen keşfet <span aria-hidden="true">↗</span></a>
+        <a class="landing-text-link" href="/login">Giri&#351; yap</a>
+        <a class="landing-button landing-button--small" href="/register">Kay&#305;t ol</a>
       {% endif %}
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> Üniversite hayatının yeni merkezi</div>
-        <h1>Kampüste olan<br><span>her şey</span> burada.</h1>
-        <p class="hero-description">Etkinlikleri keşfet, kulübünün etkinliğini yayınla, başvuru ve onay süreçlerini tek bir platformdan kolayca yönet.</p>
-        <div class="hero-actions">
-          {% if session.get("user_id") %}
-            <a class="button" href="#yaklasan-etkinlikler">Etkinlikleri keşfet <span aria-hidden="true">→</span></a>
+    <section class="landing-hero">
+      <div class="landing-hero__copy">
+        <p class="landing-eyebrow"><span aria-hidden="true"></span> &Uuml;N&#304;VERS&#304;TE ETK&#304;NL&#304;K PLATFORMU</p>
+        <h1>Kamp&uuml;s etkinlikleri<br><span>tek bir yerde.</span></h1>
+        <p class="landing-hero__description">Etkinlikleri ke&#351;fet, ba&#351;vurular&#305; takip et ve kul&uuml;p etkinliklerinin onay s&uuml;recini ayn&#305; platformda y&uuml;r&uuml;t.</p>
+        <div class="landing-hero__actions">
+          <a class="landing-button" href="/events">Etkinlikleri ke&#351;fet <span aria-hidden="true">&#8594;</span></a>
+          {% if session.get('user_id') %}
+            <a class="landing-button landing-button--secondary" href="{{ dashboard_url }}">Panelime git</a>
           {% else %}
-            <a class="button" href="/register">Etkinlikleri keşfet <span aria-hidden="true">→</span></a>
+            <a class="landing-button landing-button--secondary" href="/login">Giri&#351; yap</a>
           {% endif %}
-          <a class="text-button" href="#how-it-works">Nasıl çalışır? <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-note"><span class="avatar-stack"><i>D</i><i>Ü</i><i>+</i></span><span>Öğrenciler, kulüpler ve koordinatörlük için tek platform.</span></div>
       </div>
 
-      <div class="hero-visual" aria-label="Etkinlik yönetim paneli önizlemesi">
-        <div class="visual-glow"></div>
-        <div class="dashboard-card">
-          <div class="mock-topbar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-label">EVENTFLOW / OVERVIEW</span></div>
-          <div class="mock-content">
-            <div class="mock-greeting">Genel Bakış <span>↗</span></div>
-            <div class="mock-subtitle">Kampüste neler oluyor?</div>
-            <div class="mock-stats">
-              <div><small>Yayındaki etkinlikler</small><strong>24</strong><em>Bu dönem</em></div>
-              <div><small>Aktif kulüpler</small><strong>12</strong><em>Topluluklar</em></div>
-            </div>
-            <div class="mock-section-title" id="yaklasan-etkinlikler">Yaklaşan etkinlikler <span>Tümünü gör →</span></div>
-            <div class="mock-event"><div class="event-icon event-purple">✳</div><div><b>Tasarım Buluşması</b><small>Yarın · 14.00</small></div><span class="event-tag">Atölye</span></div>
-            <div class="mock-event"><div class="event-icon event-orange">⌁</div><div><b>Teknoloji Zirvesi</b><small>18 Aralık · 10.00</small></div><span class="event-tag">Seminer</span></div>
-            <div class="mock-event"><div class="event-icon event-green">✦</div><div><b>Kariyer Sohbetleri</b><small>20 Aralık · 13.30</small></div><span class="event-tag">Söyleşi</span></div>
-          </div>
+      <div class="landing-flow" aria-label="EventFlow etkinlik s&uuml;reci">
+        <div class="landing-flow__heading">
+          <div><span class="landing-flow__kicker">EVENTFLOW</span><h2>Etkinlik ak&#305;&#351;&#305;</h2></div>
+          <span class="landing-flow__badge">TEK PLATFORM</span>
         </div>
-        <div class="floating-card"><span class="floating-check">✓</span><div><b>Etkinlik onaylandı</b><small>Başvurun yayına hazır.</small></div></div>
-        <div class="visual-caption">PLANLA. PAYLAŞ. BULUŞ.</div>
+        <div class="landing-flow__row">
+          <span class="landing-flow__number">01</span><span class="landing-flow__icon" aria-hidden="true">+</span>
+          <div><strong>Etkinlik olu&#351;tur</strong><small>Kul&uuml;p y&ouml;neticisi bilgileri payla&#351;&#305;r</small></div>
+          <span class="landing-flow__state">HAZIRLA</span>
+        </div>
+        <div class="landing-flow__connector" aria-hidden="true"></div>
+        <div class="landing-flow__row">
+          <span class="landing-flow__number">02</span><span class="landing-flow__icon landing-flow__icon--review" aria-hidden="true">&#10003;</span>
+          <div><strong>De&#287;erlendirmeden ge&ccedil;</strong><small>Koordinat&ouml;r inceler ve karar verir</small></div>
+          <span class="landing-flow__state">&#304;NCELE</span>
+        </div>
+        <div class="landing-flow__connector" aria-hidden="true"></div>
+        <div class="landing-flow__row">
+          <span class="landing-flow__number">03</span><span class="landing-flow__icon landing-flow__icon--join" aria-hidden="true">&#8599;</span>
+          <div><strong>Kat&#305;l&#305;mc&#305;larla bulu&#351;</strong><small>&Ouml;&#287;renciler etkinliklere ba&#351;vurur</small></div>
+          <span class="landing-flow__state">KATIL</span>
+        </div>
+        <div class="landing-flow__footer"><span aria-hidden="true">&#9679;</span> &Ouml;&#287;renciler, kul&uuml;pler ve koordinat&ouml;rler i&ccedil;in ortak alan</div>
       </div>
     </section>
 
-    <section class="trust-strip" id="for-whom">
-      <span>ÜNİVERSİTE EKOSİSTEMİ İÇİN TASARLANDI</span>
-      <div><b>Öğrenciler</b><i></i><b>Öğrenci kulüpleri</b><i></i><b>Koordinatörlükler</b></div>
+    <section class="landing-roles" id="for-whom">
+      <div class="landing-section-heading">
+        <div><p class="landing-eyebrow">KAMP&Uuml;S TOPLULU&#286;U &#304;&Ccedil;&#304;N</p><h2>Her rol i&ccedil;in net bir ak&#305;&#351;</h2></div>
+        <p>Ke&#351;iften onaya, etkinli&#287;in t&uuml;m ad&#305;mlar&#305; ayn&#305; yerde.</p>
+      </div>
+      <div class="landing-role-grid">
+        <article class="landing-role-card">
+          <span class="landing-role-card__icon" aria-hidden="true">01</span>
+          <h3>&Ouml;&#287;renciler</h3><p>&#304;lgini &ccedil;eken etkinlikleri ke&#351;fet ve ba&#351;vurular&#305;n&#305; takip et.</p>
+          <a href="/events">Etkinlikleri g&ouml;r <span aria-hidden="true">&#8594;</span></a>
+        </article>
+        <article class="landing-role-card">
+          <span class="landing-role-card__icon" aria-hidden="true">02</span>
+          <h3>Kul&uuml;p y&ouml;neticileri</h3><p>Etkinlik olu&#351;tur, d&uuml;zenle ve ba&#351;vurular&#305; y&ouml;net.</p>
+          <a href="/login">Y&ouml;netici olarak giri&#351; yap <span aria-hidden="true">&#8594;</span></a>
+        </article>
+        <article class="landing-role-card">
+          <span class="landing-role-card__icon" aria-hidden="true">03</span>
+          <h3>Koordinat&ouml;rler</h3><p>Etkinlikleri incele, de&#287;erlendir ve onay s&uuml;recini y&uuml;r&uuml;t.</p>
+          <a href="/login">Koordinat&ouml;r olarak giri&#351; yap <span aria-hidden="true">&#8594;</span></a>
+        </article>
+      </div>
     </section>
 
-    <section class="how-section" id="how-it-works">
-      <div class="section-heading"><span class="eyebrow">BASİT, DÜZENLİ, BİR ARADA</span><h2>Fikirden etkinliğe,<br><span>tek bir akışta.</span></h2></div>
-      <div class="steps-grid">
-        <article class="step-card"><span class="step-number">01</span><div class="step-icon">✎</div><h3>Etkinliğini oluştur</h3><p>Kulüp yöneticileri etkinlik bilgilerini girer ve değerlendirmeye gönderir.</p></article>
-        <article class="step-card"><span class="step-number">02</span><div class="step-icon">✓</div><h3>Onay sürecini yönet</h3><p>Koordinatörlük başvuruyu inceler, onaylar veya gerekçesiyle iade eder.</p></article>
-        <article class="step-card"><span class="step-number">03</span><div class="step-icon">↗</div><h3>Keşfet ve katıl</h3><p>Öğrenciler yayınlanan etkinlikleri görüntüler ve kolayca başvurur.</p></article>
+    <section class="landing-how" id="how-it-works">
+      <div class="landing-section-heading">
+        <div><p class="landing-eyebrow">BAS&#304;T VE TAK&#304;P ED&#304;LEB&#304;L&#304;R</p><h2>Etkinlikten kat&#305;l&#305;ma &uuml;&ccedil; ad&#305;m</h2></div>
+      </div>
+      <div class="landing-steps">
+        <article><span>01</span><div><h3>Etkinlik olu&#351;turma</h3><p>Kul&uuml;p y&ouml;neticisi etkinlik bilgilerini girip de&#287;erlendirmeye g&ouml;nderir.</p></div></article>
+        <article><span>02</span><div><h3>Onay s&uuml;reci</h3><p>Koordinat&ouml;r etkinli&#287;i inceler ve onaylar ya da gerek&ccedil;esiyle reddeder.</p></div></article>
+        <article><span>03</span><div><h3>Etkinli&#287;e kat&#305;l&#305;m</h3><p>Onaylanan etkinlikleri &ouml;&#287;renciler ke&#351;feder ve ba&#351;vurur.</p></div></article>
       </div>
     </section>
   </main>
 
-  <footer><a class="brand" href="/"><span class="brand-mark">E</span> eventflow</a><span>Üniversite etkinlikleri için ortak bir alan.</span><span>© 2026 EventFlow</span></footer>
+  <footer class="landing-footer">
+    <a class="landing-brand" href="/" aria-label="EventFlow ana sayfa"><span class="landing-brand__mark" aria-hidden="true">E</span><span>EventFlow</span></a>
+    <span>&Uuml;niversite etkinlikleri i&ccedil;in ortak platform.</span>
+  </footer>
 </body>
 </html>

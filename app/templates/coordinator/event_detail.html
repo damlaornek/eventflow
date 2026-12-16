@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Etkinlik incele | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/management.css') }}">{% endblock %}
+{% block content %}
+<div class="management-page" data-coordinator-event-detail data-event-id="{{ event_id }}">
+  <header class="management-heading">
+    <div><span class="management-kicker">ETKİNLİK DEĞERLENDİRME</span><h1 data-event-title>Etkinlik incele</h1><p data-event-club></p></div>
+    <a class="button button--secondary" href="/coordinator/events?status=pending">Bekleyenlere dön</a>
+  </header>
+  <div class="notice notice--error management-message" role="status" aria-live="polite" data-detail-error hidden></div>
+  <div class="notice notice--success management-message" role="status" aria-live="polite" data-review-success hidden></div>
+  <div class="loading-state" role="status" data-detail-loading>Etkinlik bilgileri yükleniyor...</div>
+  <div data-detail-content hidden>
+    <section class="management-stats" aria-label="Etkinlik bilgileri">
+      <article class="management-stat"><span>Durum</span><strong data-event-status>—</strong></article>
+      <article class="management-stat"><span>Başlangıç</span><strong data-event-start>—</strong></article>
+      <article class="management-stat"><span>Konum</span><strong data-event-location>—</strong></article>
+      <article class="management-stat"><span>Kontenjan</span><strong data-event-capacity>—</strong></article>
+    </section>
+    <section class="management-event-description"><h2>Açıklama</h2><p data-event-description></p></section>
+    <section class="management-review-reason" data-rejection-display hidden><div class="notice notice--error"><strong>Ret gerekçesi</strong><p data-rejection-value></p></div></section>
+    <section class="management-review-reason" data-review-form hidden>
+      <label for="rejection-reason">Reddetme gerekçesi</label>
+      <textarea id="rejection-reason" data-rejection-reason maxlength="2000" placeholder="Etkinliğin neden reddedildiğini yaz..."></textarea>
+      <small class="form-help" data-rejection-error></small>
+      <button class="button button--danger" type="button" data-submit-rejection>Ret gerekçesini gönder</button>
+    </section>
+    <div class="management-actions-inline" data-review-actions hidden>
+      <button class="button" type="button" data-review-action="approved">Etkinliği onayla</button>
+      <button class="button button--danger" type="button" data-review-action="rejected">Etkinliği reddet</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/coordinator.js') }}" defer></script>{% endblock %}

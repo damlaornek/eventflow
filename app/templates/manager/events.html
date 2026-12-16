@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Etkinliklerim | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/management.css') }}">{% endblock %}
+{% block content %}
+<div class="management-page" data-manager-events>
+  <header class="management-heading">
+    <div><span class="management-kicker">KULÜP YÖNETİMİ</span><h1>Etkinliklerim</h1><p>Yalnızca kulübüne ait etkinlikler listelenir.</p></div>
+    <a class="button" href="/manager/events/new">Yeni etkinlik</a>
+  </header>
+  <div class="notice notice--success management-message" role="status" aria-live="polite" data-management-success hidden></div>
+  <div class="notice notice--error management-message" role="status" aria-live="polite" data-management-error hidden></div>
+  <div class="loading-state" role="status" data-management-loading>Etkinlikler yükleniyor...</div>
+  <div data-management-content hidden>
+    <div class="management-section__heading"><div><span class="management-kicker">ETKİNLİK KAYITLARI</span></div><p data-event-count>0 etkinlik</p></div>
+    <div class="management-list" data-manager-event-list></div>
+    <div class="empty-state management-empty" data-manager-events-empty hidden><h2>Henüz etkinliğin yok.</h2><p>Yeni etkinlik oluşturarak kulübünün takvimini başlatabilirsin.</p><a class="button" href="/manager/events/new">Etkinlik oluştur</a></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/manager.js') }}" defer></script>{% endblock %}

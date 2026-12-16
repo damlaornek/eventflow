@@ -14,50 +14,33 @@
     <form class="event-search" role="search" action="/events" method="get" data-event-search-form>
       <label class="sr-only" for="event-search">Etkinlik veya kulüp ara</label>
       <span class="event-search__icon" aria-hidden="true">⌕</span>
-      <input id="event-search" type="search" name="q" value="{{ query }}" placeholder="Etkinlik veya kulüp ara..." autocomplete="off" data-event-search>
+      <input id="event-search" type="search" name="q" placeholder="Etkinlik veya kulüp ara..." autocomplete="off" data-event-search>
       <button class="button button--small" type="submit">Ara</button>
     </form>
-    <p class="demo-notice">Örnek içerik · Bu ekrandaki etkinlikler ve kulüp adları demo verisidir.</p>
   </section>
 
   <section class="event-filters" aria-label="Etkinlik filtreleri">
     <div class="event-filters__heading">
-      <div><span class="section-kicker">İLGİ ALANINI SEÇ</span><h2>Etkinlikleri keşfet</h2></div>
-      <p data-result-count aria-live="polite">{{ events|length }} demo etkinlik</p>
-    </div>
-    <div class="filter-list" role="group" aria-label="Kategori seç" data-category-filters>
-      <button class="filter-chip" type="button" data-category="" aria-pressed="{{ 'true' if not selected_category else 'false' }}">Tümü</button>
-      {% for category in categories %}
-      <button class="filter-chip" type="button" data-category="{{ category }}" aria-pressed="{{ 'true' if selected_category == category else 'false' }}">{{ category }}</button>
-      {% endfor %}
+      <div><span class="section-kicker">KAMPÜSTEKİ ETKİNLİKLER</span><h2>Etkinlikleri keşfet</h2></div>
+      <p data-result-count aria-live="polite">Etkinlikler yükleniyor</p>
     </div>
   </section>
 
-  <div class="notice notice--info interaction-notice" role="status" aria-live="polite" data-interaction-notice hidden></div>
+  <div class="notice notice--error interaction-notice" role="status" aria-live="polite" data-events-error hidden></div>
+  <div class="loading-state" role="status" data-events-loading>Etkinlikler yükleniyor...</div>
 
-  <div class="events-results" data-events-results>
-    <section class="events-section" data-event-section="featured" aria-labelledby="featured-title">
-      <div class="events-section__heading"><div><span class="section-kicker">EDITORYAL SEÇKİ</span><h2 id="featured-title">Öne çıkan etkinlikler</h2></div><span class="events-section__aside">Kampüsten güncel buluşmalar</span></div>
-      <div class="featured-grid">
-        {% for event in events if event.featured %}
-          {% set variant = 'featured' %}{% include 'components/event_card.html' %}
-        {% endfor %}
+  <div class="events-results" data-events-results hidden>
+    <section class="events-section" data-event-section aria-labelledby="upcoming-title">
+      <div class="events-section__heading">
+        <div><span class="section-kicker">ETKİNLİKLER</span><h2 id="upcoming-title">Yaklaşan etkinlikler</h2></div>
       </div>
-    </section>
-
-    <section class="events-section events-section--upcoming" data-event-section="upcoming" aria-labelledby="upcoming-title">
-      <div class="events-section__heading"><div><span class="section-kicker">TAKVİMİNE EKLE</span><h2 id="upcoming-title">Yaklaşan etkinlikler</h2></div></div>
-      <div class="upcoming-list">
-        {% for event in events if not event.featured %}
-          {% set variant = 'upcoming' %}{% include 'components/event_card.html' %}
-        {% endfor %}
-      </div>
+      <div class="featured-grid" data-event-list></div>
     </section>
 
     <div class="empty-state events-empty" data-empty-state hidden>
       <span class="events-empty__icon" aria-hidden="true">⌕</span>
-      <h2>Aramana uygun etkinlik bulamadık.</h2>
-      <p>Farklı bir kelime veya kategori deneyebilirsin.</p>
+      <h2 data-empty-title>Aramana uygun etkinlik bulamadık.</h2>
+      <p data-empty-description>Farklı bir kelime veya kategori deneyebilirsin.</p>
       <button class="button button--secondary" type="button" data-reset-filters>Filtreleri temizle</button>
     </div>
   </div>
@@ -65,7 +48,7 @@
   <section class="clubs-promo" aria-labelledby="clubs-promo-title">
     <div class="clubs-promo__mark" aria-hidden="true">E</div>
     <div><span class="section-kicker">KAMPÜS TOPLULUKLARI</span><h2 id="clubs-promo-title">Kampüsün topluluklarını keşfet.</h2><p>İlgi alanlarına yakın öğrenci kulüplerini tanımaya başla.</p></div>
-    <a class="button button--secondary" href="/clubs" data-clubs-preview>Kulüpleri keşfet <span aria-hidden="true">→</span></a>
+    <a class="button button--secondary" href="/clubs">Kulüpleri keşfet <span aria-hidden="true">→</span></a>
   </section>
 </div>
 {% endblock %}

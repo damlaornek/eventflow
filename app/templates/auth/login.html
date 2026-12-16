@@ -19,7 +19,6 @@
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <div class="auth-field"><label for="login-email">E-posta adresi</label><input id="login-email" name="email" type="email" autocomplete="username" placeholder="ogrenci@anadolu.edu.tr" required aria-describedby="login-email-error"><small class="auth-field__error" id="login-email-error" data-field-error="email"></small></div>
           <div class="auth-field"><label for="login-password">Parola</label><div class="auth-password"><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Parolanı gir" required aria-describedby="login-password-error"><button class="auth-password__toggle" type="button" data-password-toggle aria-controls="login-password" aria-label="Parolayı göster" aria-pressed="false">Göster</button></div><small class="auth-field__error" id="login-password-error" data-field-error="password"></small></div>
-          <div class="auth-form__options"><a href="#password-help" data-password-help>Parolamı unuttum</a></div>
           <button class="button auth-submit" type="button" data-auth-submit>Giriş yap <span aria-hidden="true">→</span></button>
         </form>
         <p class="auth-switch">Henüz hesabın yok mu? <a href="/register">Öğrenci hesabı oluştur</a></p>

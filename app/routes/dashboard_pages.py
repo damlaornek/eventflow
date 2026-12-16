@@ -1,0 +1,70 @@
+from flask import Blueprint, render_template, request
+
+from app.routes.auth import roles_required
+
+
+dashboard_pages_bp = Blueprint("dashboard_pages", __name__)
+
+
+@dashboard_pages_bp.get("/manager")
+@roles_required("club_manager")
+def manager_dashboard():
+    return render_template("manager/dashboard.html", navigation="manager")
+
+
+@dashboard_pages_bp.get("/manager/events")
+@roles_required("club_manager")
+def manager_events():
+    return render_template("manager/events.html", navigation="manager")
+
+
+@dashboard_pages_bp.get("/manager/events/new")
+@roles_required("club_manager")
+def manager_event_create():
+    return render_template("manager/event_form.html", navigation="manager", event_id=None)
+
+
+@dashboard_pages_bp.get("/manager/events/<int:event_id>/edit")
+@roles_required("club_manager")
+def manager_event_edit(event_id):
+    return render_template("manager/event_form.html", navigation="manager", event_id=event_id)
+
+
+@dashboard_pages_bp.get("/manager/applications")
+@roles_required("club_manager")
+def manager_applications():
+    return render_template("manager/applications.html", navigation="manager", event_id=None)
+
+
+@dashboard_pages_bp.get("/manager/events/<int:event_id>/applications")
+@roles_required("club_manager")
+def manager_event_applications(event_id):
+    return render_template("manager/applications.html", navigation="manager", event_id=event_id)
+
+
+@dashboard_pages_bp.get("/coordinator")
+@roles_required("coordinator")
+def coordinator_dashboard():
+    return render_template("coordinator/dashboard.html", navigation="coordinator")
+
+
+@dashboard_pages_bp.get("/coordinator/events")
+@roles_required("coordinator")
+def coordinator_events():
+    requested_status = request.args.get("status", "pending").strip()
+    status_filter = "reviewed" if requested_status == "reviewed" else "pending"
+    return render_template(
+        "coordinator/events.html",
+        navigation="coordinator",
+        status_filter=status_filter,
+    )
+
+
+@dashboard_pages_bp.get("/coordinator/events/<int:event_id>")
+@roles_required("coordinator")
+def coordinator_event_detail(event_id):
+    return render_template(
+        "coordinator/event_detail.html",
+        navigation="coordinator",
+        event_id=event_id,
+    )

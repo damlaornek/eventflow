@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Koordinatör Paneli | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/management.css') }}">{% endblock %}
+{% block content %}
+<div class="management-page" data-coordinator-dashboard>
+  <header class="management-heading">
+    <div><span class="management-kicker">KOORDİNATÖR PANELİ</span><h1>Genel Bakış</h1><p>Etkinlik değerlendirme durumunu görüntüle.</p></div>
+    <a class="button" href="/coordinator/events?status=pending">Bekleyen etkinlikler</a>
+  </header>
+  <div class="notice notice--error management-message" role="status" aria-live="polite" data-dashboard-error hidden></div>
+  <div class="loading-state" role="status" data-dashboard-loading>Özet yükleniyor...</div>
+  <div data-dashboard-content hidden>
+    <section class="management-stats" aria-label="Genel etkinlik özeti">
+      <article class="management-stat"><span>Toplam etkinlik</span><strong data-summary="total_events">0</strong></article>
+      <article class="management-stat management-stat--pending"><span>Onay bekleyen</span><strong data-summary="pending_events">0</strong></article>
+      <article class="management-stat management-stat--approved"><span>Onaylanan</span><strong data-summary="approved_events">0</strong></article>
+      <article class="management-stat"><span>Toplam başvuru</span><strong data-summary="total_applications">0</strong></article>
+    </section>
+    <section class="management-section">
+      <div class="management-section__heading"><div><span class="management-kicker">ETKİNLİK İNCELEME</span><h2>Değerlendirme kuyruğu</h2></div></div>
+      <div class="management-heading__actions">
+        <a class="button" href="/coordinator/events?status=pending">Onay bekleyenler</a>
+        <a class="button button--secondary" href="/coordinator/events?status=reviewed">Değerlendirilenler</a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/coordinator.js') }}" defer></script>{% endblock %}

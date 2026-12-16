@@ -80,6 +80,7 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 .nav-link:hover { background: var(--color-soft-blue); color: var(--color-deep-navy); }
 .nav-link[aria-current="page"] { background: var(--color-primary); color: #fff; }
 .nav-link--muted { color: var(--color-muted); }
+.nav-link--unavailable { cursor: not-allowed; opacity: .62; }
 .student-logout-form { display: flex; margin: 0; }
 .student-nav .nav-logout { border: 0; background: transparent; text-align: left; }
 .nav-toggle { display: none; }
@@ -95,6 +96,9 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 .sidebar-link[aria-current="page"] { background: var(--color-accent); color: #fff; font-weight: 700; box-shadow: inset 3px 0 0 var(--color-soft-blue); }
 .sidebar-footer { display: grid; gap: 5px; margin-top: auto; padding-top: 16px; border-top: 1px solid #38566d; }
 .sidebar-link--muted { color: #afc1cf; }
+.sidebar-link--unavailable { cursor: not-allowed; opacity: .58; }
+.sidebar-logout-form { margin: 0; }
+.sidebar-logout-form .sidebar-link { width: 100%; border: 0; background: transparent; text-align: left; }
 .dashboard-menu-toggle { display: none; }
 
 @media (max-width: 760px) {

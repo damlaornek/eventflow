@@ -8,13 +8,16 @@
   <p class="sidebar-caption">KOORDİNATÖR PANELİ</p>
   <nav class="sidebar-nav">
     <a class="sidebar-link" href="/coordinator"{% if request.path == '/coordinator' or request.path == '/__preview/nav/coordinator' %} aria-current="page"{% endif %}>Genel Bakış</a>
-    <a class="sidebar-link" href="/coordinator/clubs"{% if request.path.startswith('/coordinator/clubs') %} aria-current="page"{% endif %}>Kulüpler</a>
-    <a class="sidebar-link" href="/coordinator/managers"{% if request.path.startswith('/coordinator/managers') %} aria-current="page"{% endif %}>Kulüp Yöneticileri</a>
+    <span class="sidebar-link sidebar-link--unavailable" aria-disabled="true" title="Bu backend sürümünde kulüp listeleme endpointi bulunmuyor">Kulüpler</span>
+    <span class="sidebar-link sidebar-link--unavailable" aria-disabled="true" title="Bu backend sürümünde yönetici atama endpointi bulunmuyor">Kulüp Yöneticileri</span>
     <a class="sidebar-link" href="/coordinator/events?status=pending"{% if request.path.startswith('/coordinator/events') and request.args.get('status') == 'pending' %} aria-current="page"{% endif %}>Onay Bekleyen Etkinlikler</a>
     <a class="sidebar-link" href="/coordinator/events?status=reviewed"{% if request.path.startswith('/coordinator/events') and request.args.get('status') == 'reviewed' %} aria-current="page"{% endif %}>Değerlendirilmiş Etkinlikler</a>
   </nav>
   <div class="sidebar-footer">
-    <a class="sidebar-link" href="/coordinator/profile">Profil</a>
-    <a class="sidebar-link sidebar-link--muted" href="/logout">Çıkış</a>
+    <span class="sidebar-link sidebar-link--unavailable" aria-disabled="true" title="Bu backend sürümünde profil endpointi bulunmuyor">Profil</span>
+    <form class="sidebar-logout-form" action="/logout" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="sidebar-link sidebar-link--muted" type="submit">Çıkış</button>
+    </form>
   </div>
 </aside>

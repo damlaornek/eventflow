@@ -53,6 +53,7 @@ def create_app(config_class=Config):
     from app.routes.applications import applications_bp
     from app.routes.clubs import clubs_bp
     from app.routes.event_pages import event_pages_bp
+    from app.routes.dashboard_pages import dashboard_pages_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -60,6 +61,7 @@ def create_app(config_class=Config):
     app.register_blueprint(event_pages_bp)
     app.register_blueprint(clubs_bp)
     app.register_blueprint(applications_bp)
+    app.register_blueprint(dashboard_pages_bp)
 
     with app.app_context():
         db.create_all()

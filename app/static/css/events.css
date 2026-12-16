@@ -1,5 +1,6 @@
 .events-page { width: 100%; max-width: 1120px; min-width: 0; margin-inline: auto; }
 .events-page [hidden] { display: none !important; }
+.event-detail-page [hidden] { display: none !important; }
 .events-welcome { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); align-items: center; gap: 36px; overflow: hidden; padding: 34px 40px 26px; border: 1px solid #274b65; border-radius: var(--radius-lg); background: var(--color-deep-navy); color: #fff; }
 .events-welcome::after { position: absolute; top: -120px; right: 19%; width: 360px; height: 360px; border: 1px solid rgb(220 232 240 / 12%); border-radius: 50%; box-shadow: 0 0 0 44px rgb(220 232 240 / 5%), 0 0 0 88px rgb(220 232 240 / 3%); content: ""; pointer-events: none; }
 .events-welcome__copy, .event-search, .demo-notice { position: relative; z-index: 1; }
@@ -98,6 +99,7 @@
 .event-facts-list dd { margin: 0; color: var(--color-text); font-size: 13px; font-weight: 600; line-height: 1.5; }
 .event-apply-button { width: 100%; margin-top: 15px; }
 .event-apply-message { margin-top: 12px; padding: 11px 12px; border: 1px solid #c6d7e3; border-radius: var(--radius-sm); background: #f3f7fa; color: var(--color-deep-navy); font-size: 12px; line-height: 1.6; }
+.event-apply-message.notice--error { border-color: #ecc4c4; background: #fff4f4; color: #a83d3d; }
 .event-facts-card__footnote { margin-top: 13px; color: var(--color-muted); font-size: 10px; line-height: 1.5; }
 .event-club-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 15px; margin-top: 24px; padding: 22px 24px; border: 1px solid #274b65; border-radius: var(--radius-md); background: var(--color-deep-navy); }
 .event-club-card__mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: var(--radius-sm); background: var(--color-primary); color: #fff; font: 800 19px var(--font-heading); }
