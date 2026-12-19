@@ -263,7 +263,10 @@ def request_password_reset():
     data = request.get_json(silent=True) or {}
     if not isinstance(data, dict):
         return jsonify({"errors": ["JSON gövdesi bir nesne olmalıdır."]}), 400
-    email = (data.get("email") or "").strip().lower()
+    raw_email = data.get("email")
+    if not isinstance(raw_email, str):
+        return jsonify({"errors": ["E-posta metin olmalıdır."]}), 400
+    email = raw_email.strip().lower()
     user = User.query.filter_by(email=email).first()
 
     if user and user.is_active:
@@ -429,7 +432,10 @@ def update_user_status(user_id):
 @auth_bp.get("/api/audit")
 @roles_required("coordinator")
 def list_audit_logs():
-    limit = min(max(int(request.args.get("limit", "100")), 1), 500)
+    try:
+        limit = min(max(int(request.args.get("limit", "100")), 1), 500)
+    except (TypeError, ValueError):
+        return jsonify({"errors": ["Limit geçerli bir sayı olmalıdır."]}), 400
     logs = AuditLog.query.order_by(AuditLog.created_at.desc()).limit(limit).all()
     return jsonify({"logs": [{
         "id": log.id,

@@ -2,6 +2,7 @@
 
 (() => {
   const STATUS = {
+    submitted: { label: "Beklemede", style: "pending" },
     pending: { label: "Onay bekliyor", style: "pending" },
     approved: { label: "Onaylandı", style: "approved" },
     rejected: { label: "Reddedildi", style: "rejected" },

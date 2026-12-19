@@ -20,6 +20,27 @@ EventFlow is a university-focused platform for discovering events and managing c
 - PostgreSQL for shared/deployed environments; SQLite for local quick start
 - Server-rendered HTML, CSS, vanilla JavaScript
 
+## Üye 3 - test ve teslim paketi
+
+Yerel çalışma dalı: `fatih-feature/test-deploy`, kaynak `cagatay-backend@92394e2`.
+Bu backend dalı tamamlanmış `damla-frontend` dalını içerir; `main` başlangıç sürümüdür.
+Üye 3 teslim dalı: `fatih-feature/test-deploy`. PR incelemesi ve `main` birleştirmesi ekip tarafından yapılır. Canlı deployment henüz yapılmadı.
+
+- [Sistem, ER diyagramı ve rol matrisi](docs/SISTEM.md)
+- [API sözleşmesi ve Postman kullanımı](docs/API.md)
+- [Postman koleksiyonu](docs/EventFlow.postman_collection.json)
+- [Test raporu ve bilinen sınırlamalar](docs/TEST_RAPORU.md)
+- [Deployment adımları](docs/DEPLOY.md)
+- [Sunum, demo ve teslim kontrol listesi](docs/DEMO.md)
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q --junitxml=docs/test-results.xml
+```
+
+Testler kendi SQLite veritabanlarını kullanır; yerel demo veritabanını silmez.
+Canlı adres: henüz oluşturulmadı. Sağlık endpoint'i: `/healthz`.
+
 ## Run locally
 
 ```bash
@@ -75,10 +96,10 @@ python run.py
 
 ### Hazır Demo Hesapları
 
-- **Koordinatör:** `admin@uni.edu.tr` / `Admin1234!`
-- **Kulüp Yöneticisi:** `kulup@uni.edu.tr` / `Kulup1234!`
-- **Öğrenci 1:** `ogrenci1@uni.edu.tr` / `Ogrenci123!`
-- **Öğrenci 2:** `ogrenci2@uni.edu.tr` / `Ogrenci123!`
+Seed, bir koordinatör, bir kulüp yöneticisi ve iki öğrenci demo hesabı oluşturur.
+Hesap adresleri `seed.py` içinde tanımlıdır. Parolaları yerel ortamda
+`SEED_COORDINATOR_PASSWORD`, `SEED_MANAGER_PASSWORD` ve `SEED_STUDENT_PASSWORD`
+değişkenleriyle belirleyin; gerçek parolaları GitHub'a veya paylaşılan belgelere yazmayın.
 
 ## Backend API Endpoint Listesi
 

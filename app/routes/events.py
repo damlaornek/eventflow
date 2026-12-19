@@ -14,7 +14,8 @@ events_bp = Blueprint("events", __name__)
 
 def current_user():
     user_id = session.get("user_id")
-    return db.session.get(User, user_id) if user_id else None
+    user = db.session.get(User, user_id) if user_id else None
+    return user if user and user.is_active else None
 
 
 def require_roles(*roles):
@@ -571,7 +572,10 @@ def review_event(event_id):
     status = data.get("status")
     if status not in ("approved", "rejected"):
         return jsonify({"errors": ["Durum approved veya rejected olmalıdır."]}), 400
-    rejection_reason = (data.get("rejection_reason") or "").strip()
+    raw_reason = data.get("rejection_reason", "")
+    if raw_reason is not None and not isinstance(raw_reason, str):
+        return jsonify({"errors": ["Red açıklaması metin olmalıdır."]}), 400
+    rejection_reason = (raw_reason or "").strip()
     if status == "rejected" and not rejection_reason:
         return jsonify({"errors": ["Red açıklaması zorunludur."]}), 400
     if len(rejection_reason) > 1000:

@@ -2,22 +2,21 @@ from pathlib import Path
 import secrets
 from urllib.parse import urlsplit
 
-from dotenv import load_dotenv
 from flask import Flask, abort, request, session
 
 from config import Config
 from app.extensions import db, migrate
 
-load_dotenv()
-
-
 def create_app(config_class=Config):
-    app = Flask(__name__, instance_relative_config=True)
+    instance_path = getattr(config_class, "INSTANCE_PATH", None)
+    app = Flask(__name__, instance_relative_config=True, instance_path=instance_path)
     app.config.from_object(config_class)
     app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
-    app.config.setdefault("SESSION_COOKIE_SAMESITE", "Lax")
+    if app.config.get("SESSION_COOKIE_SAMESITE") is None:
+        app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config.setdefault("SESSION_COOKIE_SECURE", False)
-    app.config.setdefault("MAX_CONTENT_LENGTH", 2 * 1024 * 1024)
+    if app.config.get("MAX_CONTENT_LENGTH") is None:
+        app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
     app.config.setdefault("SUPPORT_EMAIL", "destek@anadolu.edu.tr")
     app.config.setdefault("SMTP_PORT", 587)
     app.config.setdefault("SMTP_USE_TLS", True)
@@ -27,10 +26,15 @@ def create_app(config_class=Config):
         "change-this-for-local-development",
         "change-this-to-a-random-secret-before-running",
     ):
+        if app.config.get("ENVIRONMENT") == "production":
+            raise RuntimeError("Production requires an explicit SECRET_KEY.")
         app.config["SECRET_KEY"] = secrets.token_hex(32)
 
     @app.before_request
     def protect_html_forms():
+        if request.endpoint == "clubs.upload_club_images":
+            # Logo (1 MiB) + banner (3 MiB), with room for multipart headers.
+            request.max_content_length = 5 * 1024 * 1024
         if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
             return None
         origin = request.headers.get("Origin")
