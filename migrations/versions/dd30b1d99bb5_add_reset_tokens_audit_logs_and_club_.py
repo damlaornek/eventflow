@@ -74,7 +74,7 @@ def upgrade():
                 if name == "board_members":
                     kwargs["nullable"] = False
                     kwargs["server_default"] = sa.text("'[]'")
-                batch_op.add_column(sa.Column(name, column.type, **kwargs))
+                batch_op.add_column(sa.Column(name, column, **kwargs))
 
     # ### end Alembic commands ###
 
