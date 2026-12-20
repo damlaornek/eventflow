@@ -139,6 +139,38 @@ def test_health_and_instance_path(release_app, tmp_path):
     assert response.json == {"status": "ok"}
 
 
+def test_official_club_logo_is_used_by_pages_and_api(release_app):
+    with release_app.app_context():
+        club = Club(name="Akut Kulübü")
+        club_without_specific_logo = Club(name="Yeniler Kulübü")
+        db.session.add(club)
+        db.session.add(club_without_specific_logo)
+        db.session.commit()
+        club_id = club.id
+        fallback_club_id = club_without_specific_logo.id
+
+    client = release_app.test_client()
+    image_url = "/static/images/clubs/akut-kulubu.jpg"
+    listing = client.get("/clubs")
+    assert listing.status_code == 200
+    assert f'src="{image_url}"' in listing.get_data(as_text=True)
+    profile = client.get(f"/clubs/{club_id}")
+    assert image_url in profile.get_data(as_text=True)
+
+    api_clubs = client.get("/api/clubs?page=1&per_page=100").json["clubs"]
+    official_club = next(item for item in api_clubs if item["id"] == club_id)
+    assert official_club["logo_url"] == image_url
+    assert client.get(image_url).status_code == 200
+
+    fallback_profile = client.get(f"/clubs/{fallback_club_id}")
+    assert 'club-profile-hero__emblem">Y</span>' in fallback_profile.get_data(as_text=True)
+    fallback_club = next(item for item in api_clubs if item["id"] == fallback_club_id)
+    assert fallback_club["logo_url"] is None
+
+    club_without_official_image = next(item for item in api_clubs if item["name"] == "manager club")
+    assert club_without_official_image["logo_url"] is None
+
+
 @pytest.mark.parametrize("url", ["postgres://user:pass@localhost/db", "postgresql://user:pass@localhost/db"])
 def test_postgres_url_selects_installed_driver(url):
     from config import normalize_database_url

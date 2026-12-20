@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from flask import Blueprint, current_app, jsonify, render_template, request, send_from_directory, session
 
+from app.club_images import club_image_urls
 from app.extensions import db
 from app.models import Club, Event, User
 from app.mock_data.clubs import CATEGORIES, CLUBS
@@ -11,10 +12,7 @@ clubs_bp = Blueprint("clubs", __name__)
 
 
 def club_image_json(club):
-    return {
-        "logo_url": f"/club-images/{Path(club.logo_path).name}" if club.logo_path else None,
-        "banner_url": f"/club-images/{Path(club.banner_path).name}" if club.banner_path else None,
-    }
+    return club_image_urls(club)
 
 
 @clubs_bp.post("/api/clubs/<int:club_id>/images")

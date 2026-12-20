@@ -5,6 +5,7 @@ from io import StringIO
 from flask import Blueprint, jsonify, request, session
 from sqlalchemy.exc import IntegrityError
 
+from app.club_images import club_image_urls
 from app.extensions import db
 from app.models import Club, Event, EventApplication, User
 
@@ -85,8 +86,7 @@ def club_json(club, include_board=False):
         "manager_name": club.manager.full_name if club.manager else None,
         "president_name": club.president_name,
         "vice_president_name": club.vice_president_name,
-        "logo_url": f"/club-images/{club.logo_path.split('/')[-1]}" if club.logo_path else None,
-        "banner_url": f"/club-images/{club.banner_path.split('/')[-1]}" if club.banner_path else None,
+        **club_image_urls(club),
     }
     if include_board:
         data["board_members"] = club.board_members or []
