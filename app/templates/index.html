@@ -8,15 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v='landing-20261216') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='landing-20261216') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v='landing-20261220-brand') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='landing-20261220-brand') }}">
 </head>
 <body class="landing-page">
   {% set role = session.get('user_role') %}
   {% set dashboard_url = '/manager' if role == 'club_manager' else '/coordinator' if role == 'coordinator' else '/events' %}
   <header class="landing-header">
     <a class="landing-brand" href="/" aria-label="EventFlow ana sayfa">
-      <span class="landing-brand__mark" aria-hidden="true">E</span><span>EventFlow</span>
+      <img class="landing-brand__mark" src="{{ url_for('static', filename='img/eventflow-emblem.svg') }}" alt=""><span>EventFlow</span>
     </a>
     <nav class="landing-nav" aria-label="Ana navigasyon">
       <a href="/events">Etkinlikler</a>
@@ -111,7 +111,7 @@
   </main>
 
   <footer class="landing-footer">
-    <a class="landing-brand" href="/" aria-label="EventFlow ana sayfa"><span class="landing-brand__mark" aria-hidden="true">E</span><span>EventFlow</span></a>
+    <a class="landing-brand" href="/" aria-label="EventFlow ana sayfa"><img class="landing-brand__mark" src="{{ url_for('static', filename='img/eventflow-emblem.svg') }}" alt=""><span>EventFlow</span></a>
     <span>&Uuml;niversite etkinlikleri i&ccedil;in ortak platform.</span>
   </footer>
 </body>
