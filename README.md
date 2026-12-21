@@ -306,6 +306,14 @@ Bilinen sınırlamaların güncel listesi [Test Raporu](docs/TEST_RAPORU.md) iç
 | Çağatay Karakurt | Büyük Veri Analistliği |
 | Muhammed Fatih Karaca | Büyük Veri Analistliği |
 
+## Ekip ve İş Bölümü
+
+Proje geliştirme süreci ekip üyelerinin sorumluluk alanlarına göre yürütülmüştür:
+
+- **Damla Nur Örnek — Frontend ve kullanıcı deneyimi:** HTML, CSS ve JavaScript ile kullanıcı arayüzlerinin geliştirilmesi; öğrenci, kulüp yöneticisi ve koordinatör ekranlarının hazırlanması; arayüzlerin backend API'leriyle entegre edilmesi ve kullanıcı akışlarının düzenlenmesi.
+- **Çağatay Karakurt — Backend ve veritabanı:** Flask tabanlı sunucu tarafı uygulamanın geliştirilmesi; API uç noktalarının hazırlanması; veritabanı modelleri ve işlemlerinin oluşturulması; kimlik doğrulama, rol/yetki kontrolleri ve etkinlik/başvuru iş kurallarının uygulanması.
+- **Muhammed Fatih Karaca — Entegrasyon, test ve dokümantasyon:** Uygulama bileşenlerinin entegrasyon sürecinin yürütülmesi; API ve otomatik testlerin hazırlanması/uygulanması; hata ve kalite kontrollerinin yapılması; sistem, API, test ve dağıtım dokümantasyonunun hazırlanması ve yayın/teslim sürecine destek verilmesi.
+
 ---
 
 <div align="center">
