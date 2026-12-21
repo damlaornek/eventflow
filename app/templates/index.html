@@ -111,8 +111,16 @@
   </main>
 
   <footer class="landing-footer">
-    <a class="landing-brand" href="/" aria-label="EventFlow ana sayfa"><img class="landing-brand__mark" src="{{ url_for('static', filename='img/eventflow-emblem.svg') }}" alt=""><span>EventFlow</span></a>
-    <span>&Uuml;niversite etkinlikleri i&ccedil;in ortak platform.</span>
+    <div class="landing-footer__identity">
+      <a class="landing-brand" href="/" aria-label="EventFlow ana sayfa"><img class="landing-brand__mark" src="{{ url_for('static', filename='img/eventflow-emblem.svg') }}" alt=""><span>EventFlow</span></a>
+      <div class="landing-team" aria-label="Proje ekibi">
+        <span class="landing-team__label">PROJE EKİBİ</span>
+        <span>Damla Nur Örnek <span class="landing-team__separator">·</span> Büyük Veri Analistliği</span>
+        <span>Çağatay Karakurt <span class="landing-team__separator">·</span> Büyük Veri Analistliği</span>
+        <span>Muhammed Fatih Karaca <span class="landing-team__separator">·</span> Büyük Veri Analistliği</span>
+      </div>
+    </div>
+    <span class="landing-footer__tagline">&Uuml;niversite etkinlikleri i&ccedil;in ortak platform.</span>
   </footer>
 </body>
 </html>
