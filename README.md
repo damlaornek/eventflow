@@ -24,7 +24,7 @@ EventFlow, üniversite kulüplerinin etkinlik oluşturma ve yönetim süreçleri
 
 Üniversite topluluklarında etkinlik duyurularının, başvuruların ve onay süreçlerinin farklı kanallarda yürütülmesi bilgi takibini zorlaştırabilir. EventFlow; bu adımları rol tabanlı, izlenebilir ve merkezi bir iş akışında bir araya getirmeyi amaçlar.
 
-**Canlı uygulama:** [https://eventflow-vcr2.onrender.com](https://eventflow-vcr2.onrender.com)  
+**Canlı uygulama:** [https://eventflow-jdi0.onrender.com]((https://eventflow-jdi0.onrender.com))  
 **Kaynak kod:** [GitHub deposu](https://github.com/damlaornek/eventflow)  
 **Varsayılan dal:** `main`
 
@@ -177,7 +177,7 @@ Tarayıcıda yerel geliştirme sunucusunu açın:
 
 [http://127.0.0.1:5000](http://127.0.0.1:5000)
 
-Bu adres yalnızca uygulamayı kendi bilgisayarınızda çalıştırdığınızda kullanılır. Yayındaki sürümün adresi [EventFlow canlı uygulamasıdır](https://eventflow-vcr2.onrender.com).
+Bu adres yalnızca uygulamayı kendi bilgisayarınızda çalıştırdığınızda kullanılır. Yayındaki sürümün adresi [EventFlow canlı uygulamasıdır]((https://eventflow-jdi0.onrender.com)).
 
 Uygulama fabrikası başlangıçta gerekli tabloları ve uygulama şema uyarlamalarını hazırlar.
 
@@ -312,7 +312,7 @@ Bilinen sınırlamaların güncel listesi [Test Raporu](docs/TEST_RAPORU.md) iç
 
 **EventFlow — Üniversite toplulukları için daha düzenli, erişilebilir ve takip edilebilir etkinlik süreçleri.**
 
-[Canlı Uygulamayı Aç](https://eventflow-vcr2.onrender.com) · [GitHub Kaynak Kodları](https://github.com/damlaornek/eventflow)
+[Canlı Uygulamayı Aç](https://eventflow-jdi0.onrender.com) · [GitHub Kaynak Kodları](https://github.com/damlaornek/eventflow)
 
 ÖYG-213 · Yapay Zekâ Destekli Yazılım Geliştirme
 
