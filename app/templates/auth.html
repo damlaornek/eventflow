@@ -16,8 +16,10 @@
     .auth-form{display:grid;gap:16px}.auth-form label{display:grid;gap:8px;font-size:12px;font-weight:700;color:#46534b}
     .auth-form input,.auth-form select{width:100%;border:1px solid #dfe7e0;border-radius:9px;padding:13px 14px;font:14px "DM Sans",sans-serif;background:#fff;color:var(--ink);outline:none}
     .auth-form input:focus,.auth-form select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b5018}
-    .auth-submit{width:100%;justify-content:center;border:0;cursor:not-allowed;opacity:.85;margin-top:4px}
-    .auth-note{background:#f3f7f3;border-radius:9px;padding:12px 14px;color:#68766d;font-size:11px;line-height:1.6;margin-top:17px}
+    .auth-submit{width:100%;justify-content:center;border:0;cursor:pointer;margin-top:4px}
+    .auth-alert{border-radius:9px;padding:12px 14px;font-size:12px;line-height:1.6;margin-bottom:16px;font-weight:600}
+    .auth-alert.error{background:#fdecea;color:#a61d24;border:1px solid #f5c2c7}
+    .auth-alert.success{background:#dff2e9;color:#104d3b;border:1px solid #badbcc}
     .auth-switch{text-align:center;color:var(--muted);font-size:12px;margin:22px 0 0}.auth-switch a{color:var(--green);font-weight:800}
     .back-home{display:block;text-align:center;margin-top:22px;color:#77837b;font-size:12px}
     @media(max-width:480px){.auth-card{padding:27px 22px}.auth-page{padding-top:25px}}
@@ -31,27 +33,35 @@
   <main class="auth-page">
     <section class="auth-card">
       <span class="eyebrow"><span class="pulse"></span> EVENTFLOW HESABI</span>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="auth-alert {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
       {% if mode == "login" %}
         <h1>Tekrar hoş geldin.</h1>
         <p class="auth-subtitle">Etkinliklerini ve kampüs hayatını kaldığın yerden takip et.</p>
-        <form class="auth-form">
-          <label>E-posta adresi<input type="email" placeholder="ornek@universite.edu.tr" autocomplete="email" required></label>
-          <label>Şifre<input type="password" placeholder="Şifreni gir" autocomplete="current-password" required></label>
-          <button class="button auth-submit" type="button" disabled>Giriş yap</button>
+        <form class="auth-form" method="post" action="/login">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>E-posta adresi<input type="email" name="email" placeholder="ornek@universite.edu.tr" autocomplete="email" required></label>
+          <label>Şifre<input type="password" name="password" placeholder="Şifreni gir" autocomplete="current-password" required></label>
+          <button class="button auth-submit" type="submit">Giriş yap</button>
         </form>
-        <p class="auth-note">Giriş işlemi, backend kimlik doğrulama servisi tamamlandığında etkinleştirilecektir. Şimdilik bu ekran arayüz önizlemesidir.</p>
         <p class="auth-switch">Henüz hesabın yok mu? <a href="/register">Hesap oluştur</a></p>
       {% else %}
         <h1>Aramıza katıl.</h1>
         <p class="auth-subtitle">Kampüsteki etkinlikleri keşfetmek için hesabını oluştur.</p>
-        <form class="auth-form">
-          <label>Ad soyad<input type="text" placeholder="Adın ve soyadın" autocomplete="name" required></label>
-          <label>E-posta adresi<input type="email" placeholder="ornek@universite.edu.tr" autocomplete="email" required></label>
-          <label>Şifre<input type="password" placeholder="En az 8 karakter" autocomplete="new-password" required></label>
-          <label>Hesap türü<select required><option value="">Hesap türünü seç</option><option>Öğrenci</option><option>Kulüp yöneticisi</option></select></label>
-          <button class="button auth-submit" type="button" disabled>Hesap oluştur</button>
+        <form class="auth-form" method="post" action="/register">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>Ad soyad<input type="text" name="full_name" placeholder="Adın ve soyadın" autocomplete="name" required></label>
+          <label>E-posta adresi<input type="email" name="email" placeholder="ornek@universite.edu.tr" autocomplete="email" required></label>
+          <label>Şifre<input type="password" name="password" placeholder="En az 8 karakter" autocomplete="new-password" minlength="8" required></label>
+          <button class="button auth-submit" type="submit">Hesap oluştur</button>
         </form>
-        <p class="auth-note">Kayıt işlemi, backend kayıt ve rol yönetimi tamamlandığında etkinleştirilecektir. Şimdilik bu ekran arayüz önizlemesidir.</p>
         <p class="auth-switch">Zaten hesabın var mı? <a href="/login">Giriş yap</a></p>
       {% endif %}
       <a class="back-home" href="/">← EventFlow ana sayfasına dön</a>

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Kulüpleri Keşfet | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/clubs.css') }}">{% endblock %}
+{% block content %}
+<div class="clubs-page" data-clubs-page>
+  <section class="clubs-welcome" aria-labelledby="clubs-title">
+    <div class="clubs-welcome__copy">
+      <span class="section-kicker">ANADOLU ÜNİVERSİTESİ · EVENTFLOW</span>
+      <h1 id="clubs-title">Kampüsün topluluklarını keşfet.</h1>
+      <p>İlgi alanlarına uygun kulüpleri bul, üniversite hayatına katıl.</p>
+    </div>
+    <div class="clubs-welcome__aside" aria-hidden="true"><span class="clubs-welcome__orbit"></span><span class="clubs-welcome__monogram">E</span><span class="clubs-welcome__aside-label">Birlikte üret,<br>kampüste buluş.</span></div>
+    <p class="clubs-source-note">Kulüp adları, tanıtımlar ve kuruluş yılları resmî profillerden derlenmiştir. İlgi alanı grupları EventFlow keşif filtreleridir.</p>
+  </section>
+
+  <section class="clubs-discovery" aria-labelledby="clubs-discovery-title">
+    <div class="clubs-discovery__heading"><div><span class="section-kicker">KAMPÜS TOPLULUKLARI</span><h2 id="clubs-discovery-title">Sana uygun kulübü bul</h2></div><p data-club-count aria-live="polite">{{ clubs|length }} kulüp</p></div>
+    <form class="club-search" role="search" action="/clubs" method="get" data-club-search-form>
+      <span class="club-search__icon" aria-hidden="true">⌕</span>
+      <label class="sr-only" for="club-search">Kulüp adı veya faaliyet alanı ara</label>
+      <input id="club-search" type="search" name="q" value="{{ query }}" placeholder="Kulüp adı veya faaliyet alanı ara..." autocomplete="off" data-club-search>
+      <button class="button button--small" type="submit">Ara</button>
+    </form>
+    <div class="club-filters" role="group" aria-label="Faaliyet alanına göre filtrele" data-club-filters>
+      <button class="filter-chip" type="button" data-area="" aria-pressed="{{ 'true' if not selected_area else 'false' }}">Tümü</button>
+      {% for category in categories %}<button class="filter-chip" type="button" data-area="{{ category }}" aria-pressed="{{ 'true' if selected_area == category else 'false' }}">{{ category }}</button>{% endfor %}
+    </div>
+  </section>
+
+  <div class="notice notice--info clubs-notice" role="status" aria-live="polite" data-club-notice hidden></div>
+  <section class="club-grid" aria-label="Kulüpler" data-club-grid>
+    {% for club in clubs %}{% include 'components/club_card.html' %}{% endfor %}
+  </section>
+  <section class="empty-state clubs-empty" data-club-empty {% if clubs %}hidden{% endif %}>
+    <span class="clubs-empty__icon" aria-hidden="true">⌕</span><h2>Aramana uygun kulüp bulamadık.</h2><p>Farklı bir kulüp adı veya faaliyet alanı deneyebilirsin.</p>
+    <button class="button button--secondary" type="button" data-reset-club-filters>Filtreleri temizle</button>
+  </section>
+  <footer class="clubs-source-footer">Her kulübün ayrı profili EventFlow içinde gösterilir. Resmî kaynak bilgisi bulunan kulüpler ayrıca <a href="https://ogrencikulupleri.anadolu.edu.tr/ogrenci-kulupleri" target="_blank" rel="noopener noreferrer">Anadolu Üniversitesi Öğrenci Kulüplerinin resmî listesinden</a> bağlantı verebilir.</footer>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/clubs.js') }}" defer></script>{% endblock %}

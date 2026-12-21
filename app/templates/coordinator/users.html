@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Kullanıcılar | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/management.css') }}">{% endblock %}
+{% block content %}
+<div class="management-page" data-coordinator-users>
+  <header class="management-heading"><div><span class="management-kicker">HESAP YÖNETİMİ</span><h1>Kullanıcılar</h1><p>Hesapları pasife alabilir veya yeniden etkinleştirebilirsiniz.</p></div></header>
+  <div class="notice notice--error management-message" data-users-error hidden></div>
+  <div class="management-list" data-user-list></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const page = document.querySelector("[data-coordinator-users]");
+  if (!page) return;
+  const list = page.querySelector("[data-user-list]");
+  const error = page.querySelector("[data-users-error]");
+  const load = async () => {
+    const response = await fetch("/api/users?include_inactive=true", {headers:{Accept:"application/json"}});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Kullanıcılar yüklenemedi.");
+    list.replaceChildren(...result.users.map((user) => {
+      const card = document.createElement("article");
+      card.className = "management-card";
+      card.innerHTML = '<div class="management-card__main"><h2></h2><p></p><div class="management-card__meta"><span></span></div></div><div class="management-card__actions"><button class="button button--secondary" type="button"></button></div>';
+      card.querySelector("h2").textContent = user.full_name;
+      card.querySelector("p").textContent = user.email;
+      card.querySelector(".management-card__meta span").textContent = `${user.role} · ${user.is_active ? "Aktif" : "Pasif"}`;
+      const button = card.querySelector("button");
+      button.textContent = user.is_active ? "Hesabı pasifleştir" : "Hesabı etkinleştir";
+      button.addEventListener("click", async () => {
+        const update = await fetch(`/api/users/${user.id}/status`, {
+          method:"PUT", credentials:"same-origin",
+          headers:{"Content-Type":"application/json","Accept":"application/json"},
+          body:JSON.stringify({is_active:!user.is_active}),
+        });
+        const updated = await update.json().catch(() => ({}));
+        if (!update.ok) { error.textContent = updated.error || "Durum değiştirilemedi."; error.hidden=false; return; }
+        await load();
+      });
+      return card;
+    }));
+  };
+  try { await load(); } catch (loadError) { error.textContent = loadError.message; error.hidden=false; }
+});
+</script>
+{% endblock %}

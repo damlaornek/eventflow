@@ -1,0 +1,28 @@
+{% if variant == 'featured' %}
+<article class="event-card event-card--featured" data-event-card data-category="{{ event.category }}" data-search="{{ event.title }} {{ event.club }}">
+  <a class="event-card__visual" href="/events/{{ event.id }}" data-event-detail data-event-title="{{ event.title }}" aria-label="{{ event.title }} etkinliği hakkında bilgi">
+    <img src="{{ url_for('static', filename=event.image) }}" alt="{{ event.image_alt }}" width="800" height="520" loading="lazy">
+    <span class="event-card__category">{{ event.category }}</span>
+  </a>
+  <div class="event-card__body">
+    <p class="event-card__club">{{ event.club }} <span class="demo-mark">· Demo</span></p>
+    <h3><a href="/events/{{ event.id }}" data-event-detail data-event-title="{{ event.title }}">{{ event.title }}</a></h3>
+    <div class="event-card__meta">
+      <span><span aria-hidden="true">▦</span> {{ event.date }} · {{ event.time }}</span>
+      <span><span aria-hidden="true">⌖</span> {{ event.location }}</span>
+    </div>
+    <a class="event-card__more" href="/events/{{ event.id }}" data-event-detail data-event-title="{{ event.title }}">Detayları incele <span aria-hidden="true">→</span></a>
+  </div>
+</article>
+{% else %}
+<article class="event-row" data-event-card data-category="{{ event.category }}" data-search="{{ event.title }} {{ event.club }}">
+  <img class="event-row__image" src="{{ url_for('static', filename=event.image) }}" alt="" width="160" height="120" loading="lazy">
+  <div class="event-row__body">
+    <div class="event-row__topline"><span class="event-card__category event-card__category--plain">{{ event.category }}</span><span class="demo-mark">Demo etkinlik</span></div>
+    <h3><a href="/events/{{ event.id }}" data-event-detail data-event-title="{{ event.title }}">{{ event.title }}</a></h3>
+    <p class="event-row__club">{{ event.club }}</p>
+    <div class="event-row__meta"><span>{{ event.date }} · {{ event.time }}</span><span>{{ event.location }}</span></div>
+  </div>
+  <a class="event-row__action" href="/events/{{ event.id }}" data-event-detail data-event-title="{{ event.title }}" aria-label="{{ event.title }} etkinliği hakkında bilgi">İncele <span aria-hidden="true">→</span></a>
+</article>
+{% endif %}

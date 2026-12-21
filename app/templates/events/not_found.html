@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Etkinlik bulunamadı | EventFlow{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/events.css') }}">
+{% endblock %}
+{% block content %}
+<section class="event-not-found" aria-labelledby="not-found-title">
+  <span class="section-kicker">ETKİNLİK SAYFASI</span>
+  <h1 id="not-found-title">Bu etkinliği bulamadık.</h1>
+  <p>Bağlantı geçersiz olabilir ya da etkinlik artık mevcut değildir.</p>
+  <a class="button" href="/events">Etkinlik keşfine dön</a>
+</section>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Kulüp Bilgileri | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/management.css') }}">{% endblock %}
+{% block content %}
+<div class="management-page">
+  <header class="management-heading">
+    <div><span class="management-kicker">KULÜP YÖNETİMİ</span><h1>Kulüp Bilgileri</h1><p>Yönettiğin kulübün mevcut bilgileri.</p></div>
+  </header>
+  {% if club %}
+  <section class="management-form-card card">
+    <h2>Kulüp görselleri</h2>
+    <div class="club-image-preview-row">
+      {% if club.logo_path %}<img class="club-logo-preview" src="/club-images/{{ club.logo_path.split('/')[-1] }}" alt="{{ club.name }} amblem">{% endif %}
+      {% if club.banner_path %}<img class="club-banner-preview" src="/club-images/{{ club.banner_path.split('/')[-1] }}" alt="{{ club.name }} banner">{% endif %}
+    </div>
+    <form class="management-form" data-club-images-form enctype="multipart/form-data">
+      <div class="management-form__two-columns">
+        <label>Kulüp amblemi (en fazla 1 MB)<input class="form-control" type="file" name="logo" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Kulüp bannerı (en fazla 3 MB)<input class="form-control" type="file" name="banner" accept="image/jpeg,image/png,image/webp"></label>
+      </div>
+      <div class="management-form__footer"><button class="button" type="submit">Görselleri kaydet</button></div>
+    </form>
+  </section>
+  <section class="management-form-card card">
+    <form class="management-form" data-club-form>
+      <label>Kulüp adı<input class="form-control" name="name" maxlength="150" value="{{ club.name }}" required></label>
+      <label>Açıklama<textarea class="form-control" name="description" maxlength="5000">{{ club.description or '' }}</textarea></label>
+      <div class="notice notice--error management-message" data-club-error hidden></div>
+      <div class="notice notice--success management-message" data-club-success hidden></div>
+      <div class="management-form__footer"><button class="button" type="submit">Kulüp bilgilerini güncelle</button></div>
+    </form>
+  </section>
+  {% else %}
+  <section class="management-empty card"><h2>Henüz kulüp atanmadı</h2><p>Koordinatör tarafından kulüp ataması yapıldığında burada görünür.</p></section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("[data-club-form]");
+  const clubId = {{ club.id if club else "null" }};
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const error = document.querySelector("[data-club-error]");
+    const success = document.querySelector("[data-club-success]");
+    error.hidden = true;
+    success.hidden = true;
+    const response = await fetch(`/api/clubs/${clubId}`, {
+      method: "PUT",
+      credentials: "same-origin",
+      headers: {"Content-Type":"application/json", "Accept":"application/json"},
+      body: JSON.stringify({name: form.elements.name.value, description: form.elements.description.value})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      error.textContent = result.error || result.errors?.join(" ") || "Kulüp bilgileri güncellenemedi.";
+      error.hidden = false;
+      return;
+    }
+    success.textContent = result.message || "Kulüp bilgileri güncellendi.";
+    success.hidden = false;
+  });
+
+  const imagesForm = document.querySelector("[data-club-images-form]");
+  imagesForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const error = document.querySelector("[data-club-error]");
+    const success = document.querySelector("[data-club-success]");
+    error.hidden = true;
+    success.hidden = true;
+    const response = await fetch(`/api/clubs/${clubId}/images`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+      body: new FormData(imagesForm),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      error.textContent = result.error || result.errors?.join(" ") || "Kulüp görselleri yüklenemedi.";
+      error.hidden = false;
+      return;
+    }
+    success.textContent = result.message || "Kulüp görselleri güncellendi.";
+    success.hidden = false;
+    window.location.reload();
+  });
+});
+</script>
+{% endblock %}

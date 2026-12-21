@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+  <title id="title">Abstract sustainable campus community poster</title>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#F8F7F4"/><stop offset="1" stop-color="#DCE8F0"/></linearGradient><linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#5685A5"/><stop offset="1" stop-color="#244F70"/></linearGradient></defs>
+  <rect width="800" height="520" fill="url(#bg)"/><circle cx="397" cy="253" r="185" fill="#DCE8F0"/><path d="M399 406V157" fill="none" stroke="#244F70" stroke-width="14" stroke-linecap="round"/>
+  <g fill="url(#leaf)"><path d="M395 278c-122-9-172-75-157-157 91-2 157 45 157 157Z"/><path d="M405 240c8-108 70-163 150-146 1 82-44 146-150 146Z"/><path d="M396 351c-99-8-140-61-128-127 74-1 128 37 128 127Z"/><path d="M405 322c7-88 57-132 121-119 1 66-36 119-121 119Z"/></g>
+  <g fill="none" stroke="#DCE8F0" stroke-width="4" opacity=".85"><path d="M240 121c48 19 93 62 155 157M555 95c-49 28-90 74-150 145M266 224c45 15 83 52 130 124M526 203c-42 24-76 62-120 118"/></g>
+  <path d="M278 415h244" stroke="#5685A5" stroke-width="5" stroke-linecap="round"/><circle cx="400" cy="416" r="13" fill="#244F70"/>
+</svg>

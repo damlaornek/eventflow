@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Etkinlikleri Keşfet | EventFlow{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/events.css') }}">
+{% endblock %}
+{% block content %}
+<div class="events-page" data-events-page>
+  <section class="events-welcome" aria-labelledby="events-title">
+    <div class="events-welcome__copy">
+      <span class="section-kicker">ANADOLU ÜNİVERSİTESİ · EVENTFLOW</span>
+      <h1 id="events-title">Kampüste seni bekleyen<br><span>bir etkinlik var.</span></h1>
+      <p>İlgi alanlarına uygun etkinlikleri keşfet, üniversite hayatına katıl.</p>
+    </div>
+    <form class="event-search" role="search" action="/events" method="get" data-event-search-form>
+      <label class="sr-only" for="event-search">Etkinlik veya kulüp ara</label>
+      <span class="event-search__icon" aria-hidden="true">⌕</span>
+      <input id="event-search" type="search" name="q" placeholder="Etkinlik veya kulüp ara..." autocomplete="off" data-event-search>
+      <button class="button button--small" type="submit">Ara</button>
+    </form>
+  </section>
+
+  <section class="event-filters" aria-label="Etkinlik filtreleri">
+    <div class="event-filters__heading">
+      <div><span class="section-kicker">KAMPÜSTEKİ ETKİNLİKLER</span><h2>Etkinlikleri keşfet</h2></div>
+      <p data-result-count aria-live="polite">Etkinlikler yükleniyor</p>
+    </div>
+  </section>
+
+  <div class="notice notice--error interaction-notice" role="status" aria-live="polite" data-events-error hidden></div>
+  <div class="loading-state" role="status" data-events-loading>Etkinlikler yükleniyor...</div>
+
+  <div class="events-results" data-events-results hidden>
+    <section class="events-section" data-event-section aria-labelledby="upcoming-title">
+      <div class="events-section__heading">
+        <div><span class="section-kicker">ETKİNLİKLER</span><h2 id="upcoming-title">Yaklaşan etkinlikler</h2></div>
+      </div>
+      <div class="featured-grid" data-event-list></div>
+    </section>
+
+    <div class="empty-state events-empty" data-empty-state hidden>
+      <span class="events-empty__icon" aria-hidden="true">⌕</span>
+      <h2 data-empty-title>Aramana uygun etkinlik bulamadık.</h2>
+      <p data-empty-description>Farklı bir kelime veya kategori deneyebilirsin.</p>
+      <button class="button button--secondary" type="button" data-reset-filters>Filtreleri temizle</button>
+    </div>
+  </div>
+
+  <section class="clubs-promo" aria-labelledby="clubs-promo-title">
+    <div class="clubs-promo__mark" aria-hidden="true">E</div>
+    <div><span class="section-kicker">KAMPÜS TOPLULUKLARI</span><h2 id="clubs-promo-title">Kampüsün topluluklarını keşfet.</h2><p>İlgi alanlarına yakın öğrenci kulüplerini tanımaya başla.</p></div>
+    <a class="button button--secondary" href="/clubs">Kulüpleri keşfet <span aria-hidden="true">→</span></a>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/events.js') }}" defer></script>
+{% endblock %}

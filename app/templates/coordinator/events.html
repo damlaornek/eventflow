@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Değerlendirilen etkinlikler' if status_filter == 'reviewed' else 'Onay bekleyen etkinlikler' }} | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/management.css') }}">{% endblock %}
+{% block content %}
+<div class="management-page" data-coordinator-events data-status-filter="{{ status_filter }}">
+  <header class="management-heading">
+    <div><span class="management-kicker">KOORDİNATÖR PANELİ</span><h1>{{ 'Değerlendirilen etkinlikler' if status_filter == 'reviewed' else 'Onay bekleyen etkinlikler' }}</h1><p>Etkinlik kayıtlarını incele ve değerlendirme durumunu takip et.</p></div>
+    <div class="management-heading__actions"><a class="button{% if status_filter == 'pending' %} button--secondary{% endif %}" href="/coordinator/events?status=pending">Bekleyenler</a><a class="button{% if status_filter == 'reviewed' %} button--secondary{% endif %}" href="/coordinator/events?status=reviewed">Değerlendirilenler</a></div>
+  </header>
+  <div class="notice notice--error management-message" role="status" aria-live="polite" data-management-error hidden></div>
+  <div class="loading-state" role="status" data-management-loading>Etkinlikler yükleniyor...</div>
+  <div data-management-content hidden>
+    <div class="management-section__heading"><div><span class="management-kicker">ETKİNLİK LİSTESİ</span></div><p data-event-count>0 etkinlik</p></div>
+    <div class="management-list" data-coordinator-event-list></div>
+    <div class="empty-state management-empty" data-events-empty hidden><h2 data-events-empty-title>Kayıt bulunmuyor.</h2><p data-events-empty-description>Yeni etkinlik başvuruları burada görüntülenecek.</p></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/coordinator.js') }}" defer></script>{% endblock %}

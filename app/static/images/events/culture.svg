@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+  <title id="title">Abstract culture and arts gathering poster</title>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#F8F7F4"/><stop offset="1" stop-color="#DCE8F0"/></linearGradient><linearGradient id="stage" x2="0" y2="1"><stop stop-color="#5685A5"/><stop offset="1" stop-color="#142F46"/></linearGradient></defs>
+  <rect width="800" height="520" fill="url(#bg)"/><path d="M0 378c120-68 196-40 286 14s183 56 273-2 155-90 241-43v173H0Z" fill="#DCE8F0"/><path d="M93 98h614v300H93z" rx="18" fill="#F8F7F4" stroke="#C8D7E1" stroke-width="3"/><path d="M168 172h464v197H168z" fill="url(#stage)"/><path d="M168 172 284 98h232l116 74" fill="#244F70"/>
+  <circle cx="400" cy="268" r="67" fill="#DCE8F0" opacity=".9"/><path d="M400 219c27 28 27 70 0 98-27-28-27-70 0-98Z" fill="#5685A5"/><circle cx="400" cy="268" r="14" fill="#142F46"/>
+  <g fill="#142F46"><path d="M215 369c0-36 20-59 45-59s45 23 45 59v28H215z"/><path d="M495 369c0-36 20-59 45-59s45 23 45 59v28H495z"/></g><g fill="#5685A5"><circle cx="260" cy="299" r="22"/><circle cx="540" cy="299" r="22"/></g><path d="M128 419h544" stroke="#5685A5" stroke-width="4" stroke-linecap="round"/>
+</svg>

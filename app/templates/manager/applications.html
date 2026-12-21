@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Etkinlik Başvuruları | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/management.css') }}">{% endblock %}
+{% block content %}
+<div class="management-page" data-manager-applications data-event-id="{{ event_id or '' }}">
+  <header class="management-heading">
+    <div><span class="management-kicker">KULÜP YÖNETİMİ</span><h1 data-applications-heading>Başvurular</h1><p>Etkinliklerine gelen öğrenci başvurularını görüntüle ve yanıtla.</p></div>
+    <a class="button button--secondary" href="/manager/events">Etkinliklerim</a>
+  </header>
+  <div class="notice notice--success management-message" role="status" aria-live="polite" data-management-success hidden></div>
+  <div class="notice notice--error management-message" role="status" aria-live="polite" data-management-error hidden></div>
+  <div class="loading-state" role="status" data-management-loading>Başvurular yükleniyor...</div>
+  <div data-management-content hidden>
+    <div class="management-section__heading"><div><span class="management-kicker">GELEN BAŞVURULAR</span></div><p data-application-count>0 başvuru</p></div>
+    <div class="management-list" data-manager-application-list></div>
+    <div class="empty-state management-empty" data-manager-applications-empty hidden><h2>Başvuru bulunmuyor.</h2><p>Etkinliklerine gelen başvurular burada görüntülenecek.</p></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/manager.js') }}" defer></script>{% endblock %}

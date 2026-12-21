@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Kulüpler | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/management.css') }}">{% endblock %}
+{% block content %}
+<div class="management-page" data-coordinator-clubs>
+  <header class="management-heading">
+    <div><span class="management-kicker">KOORDİNATÖR PANELİ</span><h1>Kulüpler</h1><p>Kulüp yönetim kurullarını ve yöneticilerini incele.</p></div>
+  </header>
+  <section class="management-form-card card" style="margin-bottom:18px">
+    <form class="management-form" data-club-import-form>
+      <label>Resmî kulüp listesi (JSON)
+        <textarea class="form-control" name="clubs_json" rows="5" placeholder='{"clubs":[{"name":"Kulüp adı","description":"Açıklama"}]}'></textarea>
+      </label>
+      <div class="notice notice--error management-message" data-import-error hidden></div>
+      <div class="notice notice--success management-message" data-import-success hidden></div>
+      <div class="management-form__footer">
+        <button class="button" type="submit">Kulüpleri içe aktar</button>
+      </div>
+    </form>
+  </section>
+  <div class="notice notice--error management-message" data-clubs-error hidden></div>
+  <div class="management-list" data-club-list></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const page = document.querySelector("[data-coordinator-clubs]");
+  if (!page) return;
+  const importForm = page.querySelector("[data-club-import-form]");
+  importForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const error = page.querySelector("[data-import-error]");
+    const success = page.querySelector("[data-import-success]");
+    error.hidden = true; success.hidden = true;
+    let payload;
+    try { payload = JSON.parse(importForm.elements.clubs_json.value); }
+    catch (_error) { error.textContent = "Geçerli bir JSON giriniz."; error.hidden = false; return; }
+    const response = await fetch("/api/clubs/import", {
+      method:"POST", credentials:"same-origin",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify(payload),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) { error.textContent = result.error || result.errors?.join(" ") || "İçe aktarma başarısız."; error.hidden = false; return; }
+    success.textContent = `${result.created} kulüp oluşturuldu, ${result.updated} kulüp güncellendi.`;
+    success.hidden = false;
+    window.location.reload();
+  });
+  const list = page.querySelector("[data-club-list]");
+  const error = page.querySelector("[data-clubs-error]");
+  try {
+    const response = await fetch("/api/clubs", {headers: {"Accept":"application/json"}});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Kulüpler yüklenemedi.");
+    list.replaceChildren(...result.clubs.map((club) => {
+      const card = document.createElement("article");
+      card.className = "management-card";
+      card.innerHTML = `<div class="management-card__main"><h2></h2><p></p><div class="management-card__meta"><span></span></div></div><div class="management-card__actions"><a class="button button--secondary"></a></div>`;
+      card.querySelector("h2").textContent = club.name;
+      card.querySelector("p").textContent = club.description || "Açıklama bulunmuyor.";
+      card.querySelector(".management-card__meta span").textContent = club.manager_name ? `Yönetici: ${club.manager_name}` : "Yönetici atanmamış";
+      const link = card.querySelector("a");
+      link.textContent = "Yönetim kurulunu görüntüle";
+      link.href = `/coordinator/clubs/${club.id}`;
+      return card;
+    }));
+  } catch (loadError) {
+    error.textContent = loadError.message;
+    error.hidden = false;
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+  <title id="title">Abstract portfolio and career workshop poster</title>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#142F46"/><stop offset="1" stop-color="#356B86"/></linearGradient><linearGradient id="paper" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE8F0"/></linearGradient></defs>
+  <rect width="800" height="520" fill="url(#bg)"/><circle cx="673" cy="85" r="150" fill="#5685A5" opacity=".35"/><path d="M0 417c185-65 361-67 800-6v109H0Z" fill="#244F70"/>
+  <g transform="rotate(-8 350 260)"><rect x="217" y="100" width="252" height="326" rx="14" fill="url(#paper)"/><rect x="247" y="139" width="188" height="105" rx="8" fill="#244F70"/><circle cx="341" cy="184" r="27" fill="#DCE8F0"/><path d="M292 224c6-27 24-40 49-40s43 13 49 40" fill="#5685A5"/><path d="M250 273h164M250 302h164M250 331h112" stroke="#5685A5" stroke-width="9" stroke-linecap="round" opacity=".7"/></g>
+  <g transform="rotate(9 506 282)"><rect x="438" y="155" width="160" height="215" rx="12" fill="#F8F7F4" stroke="#9BB4C6" stroke-width="3"/><path d="M470 200h96M470 232h96M470 264h65" stroke="#356B86" stroke-width="8" stroke-linecap="round"/><path d="m468 315 26 23 50-57" fill="none" stroke="#244F70" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

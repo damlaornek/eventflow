@@ -1,0 +1,34 @@
+<header class="student-header">
+  <a class="app-brand" href="/events" aria-label="EventFlow etkinliklere git">
+    <img class="app-brand__mark" src="{{ url_for('static', filename='img/eventflow-emblem.svg') }}" alt="">
+    <span>EventFlow</span>
+  </a>
+  <button class="icon-button nav-toggle" type="button" aria-expanded="false" aria-controls="student-navigation" data-nav-toggle>
+    <span class="sr-only">Menüyü aç veya kapat</span><span aria-hidden="true">☰</span>
+  </button>
+  <nav class="student-nav" id="student-navigation" aria-label="Öğrenci navigasyonu" data-nav-menu>
+    <a class="nav-link" href="/events"{% if request.path.startswith('/events') or request.path == '/__preview/nav/student' %} aria-current="page"{% endif %}>Etkinlikler</a>
+    <a class="nav-link" href="/clubs"{% if request.path.startswith('/clubs') %} aria-current="page"{% endif %}>Kulüpler</a>
+    <a class="nav-link" href="/support"{% if request.path == '/support' %} aria-current="page"{% endif %}>Destek</a>
+    {% if not session.get('user_role') or session.get('user_role') == 'student' %}
+      <a class="nav-link" href="/student/applications"{% if request.path.startswith('/student/applications') %} aria-current="page"{% endif %}>Başvurularım</a>
+    {% endif %}
+    <div class="student-nav__account">
+      {% if session.get('user_id') %}
+        {% if session.get('user_role') == 'student' %}
+        {% elif session.get('user_role') == 'club_manager' %}
+          <a class="nav-link" href="/manager">Yönetim paneli</a>
+        {% elif session.get('user_role') == 'coordinator' %}
+          <a class="nav-link" href="/coordinator">Yönetim paneli</a>
+        {% endif %}
+        <form class="student-logout-form" action="/logout" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="nav-link nav-link--muted nav-logout" type="submit">Çıkış</button>
+        </form>
+      {% else %}
+        <a class="nav-link" href="/login">Giriş yap</a>
+        <a class="nav-link" href="/register">Hesap oluştur</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>

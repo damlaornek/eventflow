@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Destek Talepleri | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/management.css') }}">{% endblock %}
+{% block content %}
+<div class="management-page" data-support-tickets>
+  <header class="management-heading">
+    <div><span class="management-kicker">DESTEK MERKEZİ</span><h1>Destek Talepleri</h1><p>Gönderilen talepleri inceleyip kapatın.</p></div>
+  </header>
+  <div class="notice notice--error management-message" data-support-error hidden></div>
+  <div class="management-list" data-support-list></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const page = document.querySelector("[data-support-tickets]");
+  if (!page) return;
+  const list = page.querySelector("[data-support-list]");
+  const error = page.querySelector("[data-support-error]");
+  const load = async () => {
+    const response = await fetch("/api/support/tickets", {headers:{Accept:"application/json"}});
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Destek taleplerini yüklenemedi.");
+    list.replaceChildren(...result.tickets.map((ticket) => {
+      const card = document.createElement("article");
+      card.className = "management-card";
+      card.innerHTML = `<div class="management-card__main"><h2></h2><p></p><div class="management-card__meta"><span></span><span></span></div></div><div class="management-card__actions"><button class="button button--secondary" type="button"></button></div>`;
+      card.querySelector("h2").textContent = `#${ticket.id} · ${ticket.subject}`;
+      card.querySelector("p").textContent = ticket.message;
+      const meta = card.querySelectorAll(".management-card__meta span");
+      meta[0].textContent = `${ticket.name} · ${ticket.email}`;
+      meta[1].textContent = ticket.status === "open" ? "Açık" : "Kapatıldı";
+      const button = card.querySelector("button");
+      button.textContent = ticket.status === "open" ? "Talebi kapat" : "Aç";
+      button.addEventListener("click", async () => {
+        const nextStatus = ticket.status === "open" ? "closed" : "open";
+        const update = await fetch(`/api/support/tickets/${ticket.id}`, {
+          method:"PUT", credentials:"same-origin",
+          headers:{"Content-Type":"application/json","Accept":"application/json"},
+          body:JSON.stringify({status:nextStatus}),
+        });
+        const updated = await update.json().catch(() => ({}));
+        if (!update.ok) {
+          error.textContent = updated.error || updated.errors?.join(" ") || "Talep güncellenemedi.";
+          error.hidden = false;
+          return;
+        }
+        await load();
+      });
+      return card;
+    }));
+  };
+  try { await load(); } catch (loadError) { error.textContent = loadError.message; error.hidden = false; }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="EventFlow - Uye 3 kabul testleri" tests="26" time="0.648">
+  <testsuite name="Health" id="16aa9e25-30ae-4944-9ffc-14dee38c7944" timestamp="2026-12-19T01:47:18.091Z" tests="2" failures="0" errors="0" time="0.025">
+    <testcase name="HTTP 200" time="0.025" classname="Health"/>
+    <testcase name="Ready" time="0.025" classname="Health"/>
+  </testsuite>
+  <testsuite name="Logout" id="564a5671-3e09-4626-9783-9e59844094e1" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 200" time="0.005" classname="Logout"/>
+  </testsuite>
+  <testsuite name="Anonymous session" id="567497be-620e-4ce8-8d90-e4a0a6018aa0" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 401" time="0.003" classname="AnonymousSession"/>
+  </testsuite>
+  <testsuite name="Login: manager" id="720747e3-ec83-47c4-b93f-2261d2ef5852" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.093">
+    <testcase name="HTTP 200" time="0.093" classname="LoginManager"/>
+  </testsuite>
+  <testsuite name="Create test event" id="90e0d332-399f-4041-b7b9-e8f43db5f54d" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 201" time="0.010" classname="CreateTestEvent"/>
+  </testsuite>
+  <testsuite name="Manager cannot review event" id="7b2dd27b-56d0-4f5c-ab81-a93681e99bbc" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 403" time="0.004" classname="ManagerCannotReviewEvent"/>
+  </testsuite>
+  <testsuite name="Logout" id="4f70e540-7a48-49f4-8a19-2e632003fbfe" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 200" time="0.003" classname="Logout"/>
+  </testsuite>
+  <testsuite name="Login: coordinator" id="eb6d9d32-759d-4ed9-a98a-7428846ff3aa" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.086">
+    <testcase name="HTTP 200" time="0.086" classname="LoginCoordinator"/>
+  </testsuite>
+  <testsuite name="Approve event" id="6ed120d2-9631-48e7-92a7-b0b2196f9a22" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 200" time="0.008" classname="ApproveEvent"/>
+  </testsuite>
+  <testsuite name="Logout" id="4a965eef-37df-49ce-b014-47d91f21a3e8" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 200" time="0.003" classname="Logout"/>
+  </testsuite>
+  <testsuite name="Login: student" id="ecff2277-2ce0-4bda-857f-4decec7074c8" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.090">
+    <testcase name="HTTP 200" time="0.090" classname="LoginStudent"/>
+  </testsuite>
+  <testsuite name="Read approved event" id="a4d76f25-b447-4352-8639-dbb5b2cae3d2" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 200" time="0.004" classname="ReadApprovedEvent"/>
+  </testsuite>
+  <testsuite name="Apply" id="da9a8b05-ecb8-47ee-a5e2-f9b3b34e0143" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 201" time="0.009" classname="Apply"/>
+  </testsuite>
+  <testsuite name="Duplicate application" id="b4ddb858-c4e6-4330-88ba-86f5068c58b5" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="DuplicateApplication"/>
+  </testsuite>
+  <testsuite name="Student cannot approve" id="ae4224df-7bb8-4901-9180-474489864416" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 403" time="0.004" classname="StudentCannotApprove"/>
+  </testsuite>
+  <testsuite name="Logout" id="677f0e68-1c6e-4038-ab1d-3a05ff4726bd" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 200" time="0.003" classname="Logout"/>
+  </testsuite>
+  <testsuite name="Login: manager" id="d11ef2bf-41e3-4cad-ba02-5f1fce4f2283" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.084">
+    <testcase name="HTTP 200" time="0.084" classname="LoginManager"/>
+  </testsuite>
+  <testsuite name="List applications" id="3ef4dd85-b27c-4d9d-bff0-3898e7a820db" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 200" time="0.004" classname="ListApplications"/>
+  </testsuite>
+  <testsuite name="Approve application" id="da1724af-0c91-4fd8-8f9d-73c9b9bda00e" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 200" time="0.011" classname="ApproveApplication"/>
+  </testsuite>
+  <testsuite name="Logout" id="d2646aa9-958a-4cf4-825b-494d0652cfcf" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="HTTP 200" time="0.002" classname="Logout"/>
+  </testsuite>
+  <testsuite name="Login: student" id="c7e11997-07ad-403b-af6d-baaa55034c42" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.089">
+    <testcase name="HTTP 200" time="0.089" classname="LoginStudent"/>
+  </testsuite>
+  <testsuite name="Verify persisted approval" id="5259a186-6aee-4285-84ad-2e2e3cf0fe57" timestamp="2026-12-19T01:47:18.091Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 200" time="0.004" classname="VerifyPersistedApproval"/>
+    <testcase name="Student sees approval" time="0.004" classname="VerifyPersistedApproval"/>
+  </testsuite>
+  <testsuite name="Logout" id="6a11668d-e2cd-4aef-89ad-ebcf459fa40a" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="HTTP 200" time="0.002" classname="Logout"/>
+  </testsuite>
+  <testsuite name="Login: manager" id="741db891-ec23-4bff-a803-6b6b95d740e7" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.087">
+    <testcase name="HTTP 200" time="0.087" classname="LoginManager"/>
+  </testsuite>
+  <testsuite name="Remove only this run's event" id="389b8058-c6b4-4db1-85ca-e5c73e653c60" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 200" time="0.009" classname="RemoveOnlyThisRunsEvent"/>
+  </testsuite>
+  <testsuite name="Logout" id="d5c867d6-298a-45cb-9f60-ec3485b656a2" timestamp="2026-12-19T01:47:18.091Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="HTTP 200" time="0.002" classname="Logout"/>
+  </testsuite>
+</testsuites>

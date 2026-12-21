@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Kulüp bulunamadı | EventFlow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/clubs.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/club-profile.css') }}">{% endblock %}
+{% block content %}
+<section class="club-profile-not-found">
+  <span class="club-profile-kicker">KULÜP PROFİLİ</span>
+  <h1>Bu kulübü bulamadık.</h1>
+  <p>Bağlantı güncel olmayabilir. Kulüp keşif sayfasından mevcut profillere göz atabilirsin.</p>
+  <a class="button" href="/clubs">Kulüplere dön</a>
+</section>
+{% endblock %}

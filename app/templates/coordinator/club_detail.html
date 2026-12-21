@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}{{ club.name }} | Yönetim Kurulu{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/management.css') }}">{% endblock %}
+{% block content %}
+<div class="management-page">
+  <header class="management-heading">
+    <div><span class="management-kicker">YÖNETİM KURULU</span><h1>{{ club.name }}</h1><p>Bu bilgilere yalnızca koordinatör erişebilir.</p></div>
+    <a class="button button--secondary" href="/coordinator/clubs">Kulüp listesine dön</a>
+  </header>
+  <section class="management-form-card card">
+    <div class="notice notice--error management-message" data-board-error hidden></div>
+    <div class="notice notice--success management-message" data-board-success hidden></div>
+    <div class="board-preview" aria-label="Yönetim kurulu önizleme">
+      {% if club.president_name %}
+      <article class="board-member-bubble board-member-bubble--president"><span>{{ club.president_name[:1] }}</span><strong>{{ club.president_name }}</strong><small>Başkan</small></article>
+      {% endif %}
+      {% if club.vice_president_name %}
+      <article class="board-member-bubble"><span>{{ club.vice_president_name[:1] }}</span><strong>{{ club.vice_president_name }}</strong><small>Başkan Yardımcısı</small></article>
+      {% endif %}
+      {% for member in club.board_members or [] %}
+      <article class="board-member-bubble"><span>{{ member[:1] }}</span><strong>{{ member }}</strong><small>Yönetim Kurulu Üyesi</small></article>
+      {% endfor %}
+    </div>
+    <form class="management-form" data-board-form data-club-id="{{ club.id }}">
+      <label>Kulüp başkanı<input class="form-control" name="president_name" maxlength="120" value="{{ club.president_name or '' }}"></label>
+      <label>Kulüp başkan yardımcısı<input class="form-control" name="vice_president_name" maxlength="120" value="{{ club.vice_president_name or '' }}"></label>
+      <label>Yönetim kurulu üyeleri<textarea class="form-control" name="board_members" rows="5" placeholder="Her satıra bir yönetim kurulu üyesi yazın">{{ (club.board_members or []) | join('\n') }}</textarea></label>
+      <label>Kulüp yöneticisi
+        <select class="form-control" name="manager_id" data-manager-select>
+          <option value="">Yönetici atanmamış</option>
+          {% if club.manager_id %}<option value="{{ club.manager_id }}" selected>Mevcut yönetici (ID {{ club.manager_id }})</option>{% endif %}
+        </select>
+      </label>
+      <div class="management-form__footer">
+        <button class="button" type="submit">Yönetim kurulunu kaydet</button>
+        {% if club.manager_id %}<button class="button button--danger" type="button" data-manager-remove>Yöneticiyi kaldır</button>{% endif %}
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("[data-board-form]");
+  if (!form) return;
+  const managerSelect = form.querySelector("[data-manager-select]");
+  Promise.all([
+    fetch("/api/users?role=student", {headers:{Accept:"application/json"}}).then((response) => response.json()),
+    fetch("/api/users?role=club_manager", {headers:{Accept:"application/json"}}).then((response) => response.json()),
+  ]).then(([students, managers]) => {
+    const seen = new Set();
+    [...(students.users || []), ...(managers.users || [])].forEach((user) => {
+      if (seen.has(user.id)) return;
+      seen.add(user.id);
+      const option = document.createElement("option");
+      option.value = String(user.id);
+      option.textContent = `${user.full_name} · ${user.email}`;
+      if (String(user.id) === managerSelect.value) option.selected = true;
+      managerSelect.append(option);
+    });
+  }).catch(() => {});
+  const clubId = form.dataset.clubId;
+  const error = document.querySelector("[data-board-error]");
+  const success = document.querySelector("[data-board-success]");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    error.hidden = true; success.hidden = true;
+    const boardMembers = form.elements.board_members.value.split("\n").map((item) => item.trim()).filter(Boolean);
+    const payload = {
+      president_name: form.elements.president_name.value,
+      vice_president_name: form.elements.vice_president_name.value,
+      board_members: boardMembers,
+    };
+    const managerId = form.elements.manager_id.value;
+    let response = await fetch(`/api/clubs/${clubId}`, {
+      method:"PUT", credentials:"same-origin",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify(payload),
+    });
+    let result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      error.textContent = result.error || result.errors?.join(" ") || "Yönetim kurulu kaydedilemedi.";
+      error.hidden = false;
+      return;
+    }
+    if (managerId) {
+      response = await fetch(`/api/clubs/${clubId}/manager`, {
+        method:"POST", credentials:"same-origin",
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({user_id:Number(managerId)}),
+      });
+      result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        error.textContent = result.error || result.errors?.join(" ") || "Kulüp yöneticisi atanamadı.";
+        error.hidden = false;
+        return;
+      }
+    }
+    success.textContent = "Kulüp yönetim bilgileri kaydedildi.";
+    success.hidden = false;
+  });
+  document.querySelector("[data-manager-remove]")?.addEventListener("click", async () => {
+    if (!confirm("Kulüp yöneticisini kaldırmak istiyor musunuz?")) return;
+    const response = await fetch(`/api/clubs/${clubId}/manager`, {method:"DELETE", credentials:"same-origin", headers:{Accept:"application/json"}});
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      document.querySelector("[data-board-error]").textContent = result.error || "Yönetici kaldırılmadı.";
+      document.querySelector("[data-board-error]").hidden = false;
+      return;
+    }
+    form.elements.manager_id.value = "";
+    document.querySelector("[data-board-success]").textContent = "Kulüp yöneticisi kaldırıldı.";
+    document.querySelector("[data-board-success]").hidden = false;
+  });
+});
+</script>
+{% endblock %}

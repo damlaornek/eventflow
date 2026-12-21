@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="title">
+  <title id="title">Abstract campus sports event poster</title>
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#244F70"/><stop offset="1" stop-color="#142F46"/></linearGradient></defs>
+  <rect width="800" height="520" fill="url(#bg)"/><path d="M0 381 253 119h181L178 520H0z" fill="#356B86"/><path d="m297 520 260-401h113L438 520z" fill="#5685A5" opacity=".75"/><path d="M0 440c167-102 367-126 800-51" fill="none" stroke="#DCE8F0" stroke-opacity=".5" stroke-width="3"/>
+  <circle cx="453" cy="236" r="112" fill="#DCE8F0"/><path d="M341 236h224M453 124c-50 55-50 169 0 224M453 124c50 55 50 169 0 224" fill="none" stroke="#5685A5" stroke-width="4"/><path d="M341 236c30-38 74-58 112-58s82 20 112 58c-30 38-74 58-112 58s-82-20-112-58Z" fill="none" stroke="#244F70" stroke-width="4"/>
+  <path d="M144 329c88-62 162-84 234-98M163 379c74-48 130-65 192-77M585 338c62 15 114 42 166 81" fill="none" stroke="#DCE8F0" stroke-width="9" stroke-linecap="round" opacity=".62"/>
+</svg>
