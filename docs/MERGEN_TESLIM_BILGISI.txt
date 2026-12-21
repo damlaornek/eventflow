@@ -1,0 +1,27 @@
+ÖYG-213 — YAPAY ZEKÂ DESTEKLİ YAZILIM GELİŞTİRME
+PROJE TESLİM BİLGİLERİ
+
+Proje adı: EventFlow
+
+Kısa açıklama:
+EventFlow, üniversite kulüplerinin etkinlik oluşturma ve yönetim süreçleriyle öğrencilerin etkinlik keşfetme ve başvuru işlemlerini tek bir web platformunda birleştirir. Öğrenci, kulüp yöneticisi ve koordinatör rollerini destekler. Etkinliklerin koordinatör tarafından yayına alınması, öğrencilerin başvurularının kulüp yöneticisi tarafından değerlendirilmesi ve başvuru durumlarının takip edilmesi için rol tabanlı bir iş akışı sunar.
+
+Canlı web sitesi:
+https://eventflow-vcr2.onrender.com
+
+Kaynak kod deposu:
+https://github.com/damlaornek/eventflow
+
+Teslim dalı:
+main
+
+Grup üyeleri:
+- Damla Nur Örnek — Büyük Veri Analistliği
+- Çağatay Karakurt — Büyük Veri Analistliği
+- Muhammed Fatih Karaca — Büyük Veri Analistliği
+
+Teknolojiler:
+Python, Flask, SQLAlchemy, SQLite/PostgreSQL bağlantı desteği, HTML, CSS, JavaScript, Jinja2, GitHub ve Render.
+
+Not:
+Diğer grup üyelerinin okul e-posta adresleri Mergen grup kaydı alanına ayrıca girilmelidir. Canlı demo hesapları yalnızca doğrulandıktan sonra ve platformun izin verdiği güvenli alanda paylaşılmalıdır.
