@@ -8,7 +8,7 @@
 .clubs-welcome__copy p { margin-top: 12px; color: #d3e0e9; font-size: 15px; }
 .clubs-welcome__aside { display: grid; width: 190px; height: 155px; flex: 0 0 190px; align-content: center; justify-items: center; }
 .clubs-welcome__orbit { position: absolute; width: 148px; height: 148px; border: 1px solid rgb(220 232 240 / 35%); border-radius: 50%; box-shadow: 0 0 0 24px rgb(220 232 240 / 8%), 0 0 0 48px rgb(220 232 240 / 5%); }
-.clubs-welcome__monogram { display: grid; width: 68px; height: 68px; place-items: center; border: 1px solid #91adc0; border-radius: 18px; background: #244f70; color: #fff; font: 800 34px/1 var(--font-heading); }
+.clubs-welcome__monogram { display: block; width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 12px 22px #071c2d55); }
 .clubs-welcome__aside-label { position: absolute; right: -4px; bottom: 4px; color: #d3e0e9; font-size: 10px; font-weight: 600; line-height: 1.5; text-align: right; }
 .clubs-source-note { position: absolute; bottom: 16px; left: 40px; color: #b8ccda; font-size: 11px; }
 .clubs-discovery { margin-top: 36px; }
