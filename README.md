@@ -6,7 +6,7 @@
 
 Öğrenciler için etkinlik keşfi ve başvuru; kulüpler için etkinlik yönetimi; koordinatörler için değerlendirme ve onay süreçleri.
 
-[![Canlı Uygulama](https://img.shields.io/badge/Canlı_Uygulama-EventFlow-183B56?style=for-the-badge)]((https://eventflow-jdi0.onrender.com))
+[![Canlı Uygulama](https://img.shields.io/badge/Canlı_Uygulama-EventFlow-183B56?style=for-the-badge)](https://eventflow-jdi0.onrender.com)
 [![Kaynak Kod](https://img.shields.io/badge/Kaynak_Kod-GitHub-24292F?style=for-the-badge&logo=github)](https://github.com/damlaornek/eventflow)
 
 **Ders:** ÖYG-213 — Yapay Zekâ Destekli Yazılım Geliştirme  
@@ -24,7 +24,7 @@ EventFlow, üniversite kulüplerinin etkinlik oluşturma ve yönetim süreçleri
 
 Üniversite topluluklarında etkinlik duyurularının, başvuruların ve onay süreçlerinin farklı kanallarda yürütülmesi bilgi takibini zorlaştırabilir. EventFlow; bu adımları rol tabanlı, izlenebilir ve merkezi bir iş akışında bir araya getirmeyi amaçlar.
 
-**Canlı uygulama:** [https://eventflow-jdi0.onrender.com]((https://eventflow-jdi0.onrender.com))  
+**Canlı uygulama:** [https://eventflow-jdi0.onrender.com](https://eventflow-jdi0.onrender.com)  
 **Kaynak kod:** [GitHub deposu](https://github.com/damlaornek/eventflow)  
 **Varsayılan dal:** `main`
 
@@ -177,7 +177,7 @@ Tarayıcıda yerel geliştirme sunucusunu açın:
 
 [http://127.0.0.1:5000](http://127.0.0.1:5000)
 
-Bu adres yalnızca uygulamayı kendi bilgisayarınızda çalıştırdığınızda kullanılır. Yayındaki sürümün adresi [EventFlow canlı uygulamasıdır]((https://eventflow-jdi0.onrender.com)).
+Bu adres yalnızca uygulamayı kendi bilgisayarınızda çalıştırdığınızda kullanılır. Yayındaki sürümün adresi [EventFlow canlı uygulamasıdır](https://eventflow-jdi0.onrender.com).
 
 Uygulama fabrikası başlangıçta gerekli tabloları ve uygulama şema uyarlamalarını hazırlar.
 
@@ -264,7 +264,7 @@ eventflow/
 
 Canlı uygulama Render üzerinde yayınlanmaktadır:
 
-**https://eventflow-vcr2.onrender.com**
+**https://eventflow-jdi0.onrender.com**
 
 Üretim başlangıç komutu Procfile içinde tanımlıdır. Render yapılandırmasında:
 
