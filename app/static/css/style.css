@@ -138,3 +138,16 @@
   background: transparent;
   object-fit: contain;
 }
+
+
+/* Project team credits in the landing-page footer */
+.landing-footer__identity { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.landing-team { display: flex; flex-direction: column; gap: 3px; padding-left: 36px; color: var(--landing-muted); font-size: 10px; line-height: 1.45; }
+.landing-team__label { color: var(--landing-accent, #315b73); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.landing-team__separator { padding-inline: 3px; color: var(--landing-border); }
+.landing-footer__tagline { align-self: flex-end; }
+@media (max-width: 520px) {
+  .landing-footer { align-items: flex-start; flex-direction: column; padding: 16px; }
+  .landing-team { padding-left: 36px; font-size: 10px; }
+  .landing-footer__tagline { align-self: flex-start; }
+}
