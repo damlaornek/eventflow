@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <style>
-    .auth-page{min-height:calc(100vh - 82px);display:grid;place-items:center;padding:48px 20px 70px}
+    .legacy-brand-mark{width:36px;height:36px;display:block;object-fit:contain}.auth-page{min-height:calc(100vh - 82px);display:grid;place-items:center;padding:48px 20px 70px}
     .auth-card{width:min(100%,440px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:38px;box-shadow:0 24px 65px #193d2a12}
     .auth-card h1{font:800 30px Manrope,sans-serif;letter-spacing:-1.2px;margin:24px 0 8px}
     .auth-subtitle{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 27px}
@@ -27,7 +27,7 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/" aria-label="EventFlow ana sayfa"><span class="brand-mark">E</span> eventflow</a>
+    <a class="brand" href="/" aria-label="EventFlow ana sayfa"><img class="legacy-brand-mark" src="{{ url_for('static', filename='img/eventflow-emblem.svg') }}" alt=""> eventflow</a>
     <a class="text-button" href="/">Ana sayfaya dön ↗</a>
   </header>
   <main class="auth-page">
