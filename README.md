@@ -6,7 +6,7 @@
 
 Öğrenciler için etkinlik keşfi ve başvuru; kulüpler için etkinlik yönetimi; koordinatörler için değerlendirme ve onay süreçleri.
 
-[![Canlı Uygulama](https://img.shields.io/badge/Canlı_Uygulama-EventFlow-183B56?style=for-the-badge)](https://eventflow-vcr2.onrender.com)
+[![Canlı Uygulama](https://img.shields.io/badge/Canlı_Uygulama-EventFlow-183B56?style=for-the-badge)]((https://eventflow-jdi0.onrender.com))
 [![Kaynak Kod](https://img.shields.io/badge/Kaynak_Kod-GitHub-24292F?style=for-the-badge&logo=github)](https://github.com/damlaornek/eventflow)
 
 **Ders:** ÖYG-213 — Yapay Zekâ Destekli Yazılım Geliştirme  
