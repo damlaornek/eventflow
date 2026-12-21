@@ -2,9 +2,8 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
   const page = document.querySelector("[data-manager-event-form]");
-  if (!page) return;
-
-  const form = page.querySelector("[data-event-form]");
+  const form = page?.querySelector("[data-event-form]");
+  if (!page || !form) return;
   const eventId = page.dataset.eventId;
   const loading = page.querySelector("[data-form-loading]");
   const content = page.querySelector("[data-form-content]");

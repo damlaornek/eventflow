@@ -23,13 +23,19 @@ def manager_events():
 @dashboard_pages_bp.get("/manager/events/new")
 @roles_required("club_manager")
 def manager_event_create():
-    return render_template("manager/event_form.html", navigation="manager", event_id=None)
+    club = Club.query.filter_by(manager_id=session.get("user_id")).first()
+    return render_template(
+        "manager/event_form.html",
+        navigation="manager",
+        event_id=None,
+        has_club=bool(club),
+    )
 
 
 @dashboard_pages_bp.get("/manager/events/<int:event_id>/edit")
 @roles_required("club_manager")
 def manager_event_edit(event_id):
-    return render_template("manager/event_form.html", navigation="manager", event_id=event_id)
+    return render_template("manager/event_form.html", navigation="manager", event_id=event_id, has_club=True)
 
 
 @dashboard_pages_bp.get("/manager/applications")

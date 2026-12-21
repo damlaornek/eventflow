@@ -9,6 +9,13 @@
   <div class="notice notice--error management-message" role="status" aria-live="polite" data-form-error hidden></div>
   <div class="notice notice--success management-message" role="status" aria-live="polite" data-form-success hidden></div>
   <div class="loading-state" role="status" data-form-loading hidden>Etkinlik bilgileri yükleniyor...</div>
+  {% if not event_id and has_club is defined and not has_club %}
+  <section class="management-empty card">
+    <h2>Henüz kulüp atanmadı</h2>
+    <p>Etkinlik oluşturabilmek için koordinatör tarafından bir kulübe yönetici olarak atanman gerekiyor.</p>
+    <a class="button button--secondary" href="/manager/club" style="margin-top:16px">Kulüp bilgilerim</a>
+  </section>
+  {% else %}
   <section class="management-form-card card" data-form-content>
     <form class="management-form" data-event-form novalidate>
       <label>Etkinlik adı<input class="form-control" name="title" maxlength="180" required></label>
@@ -29,6 +36,7 @@
       </div>
     </form>
   </section>
+  {% endif %}
 </div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/manager-event-form.js') }}" defer></script>{% endblock %}

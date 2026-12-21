@@ -50,10 +50,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   const list = page.querySelector("[data-club-list]");
   const error = page.querySelector("[data-clubs-error]");
   try {
-    const response = await fetch("/api/clubs", {headers: {"Accept":"application/json"}});
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Kulüpler yüklenemedi.");
-    list.replaceChildren(...result.clubs.map((club) => {
+    const clubs = [];
+    let currentPage = 1;
+    let totalPages = 1;
+    while (currentPage <= totalPages) {
+      const response = await fetch(`/api/clubs?page=${currentPage}&per_page=100`, {headers: {"Accept":"application/json"}});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Kulüpler yüklenemedi.");
+      clubs.push(...(result.clubs || []));
+      totalPages = result.pagination?.pages || 1;
+      currentPage += 1;
+    }
+    list.replaceChildren(...clubs.map((club) => {
       const card = document.createElement("article");
       card.className = "management-card";
       card.innerHTML = `<div class="management-card__main"><h2></h2><p></p><div class="management-card__meta"><span></span></div></div><div class="management-card__actions"><a class="button button--secondary"></a></div>`;
