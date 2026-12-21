@@ -62,7 +62,7 @@
 .events-empty__icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: var(--color-soft-blue); color: var(--color-primary); font-size: 25px; }
 
 .clubs-promo { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 17px; margin-top: 48px; padding: 25px 28px; border: 1px solid #274b65; border-radius: var(--radius-lg); background: var(--color-deep-navy); color: #fff; }
-.clubs-promo__mark { display: grid; width: 44px; height: 44px; place-items: center; border-radius: var(--radius-sm); background: var(--color-primary); color: #fff; font: 800 20px var(--font-heading); }
+.clubs-promo__mark { display: block; width: 52px; height: 52px; object-fit: contain; flex: 0 0 auto; }
 .clubs-promo .section-kicker { color: #b8ccda; }
 .clubs-promo h2 { color: #fff; font-size: 20px; }
 .clubs-promo p { margin-top: 5px; color: #d3e0e9; font-size: 12px; }
@@ -146,7 +146,7 @@
   .event-row__action { grid-column: 2; justify-self: start; padding: 0; }
   .event-row__meta { display: grid; gap: 3px; }
   .clubs-promo { grid-template-columns: 42px minmax(0, 1fr); gap: 13px; margin-top: 34px; padding: 20px 17px; }
-  .clubs-promo__mark { width: 40px; height: 40px; }
+  .clubs-promo__mark { width: 44px; height: 44px; }
   .clubs-promo > .button { grid-column: 1 / -1; justify-self: start; }
   .event-detail-page { width: 100%; }
   .event-detail-hero { grid-template-columns: minmax(0, 1fr); border-radius: var(--radius-md); }
