@@ -234,6 +234,7 @@ Bu sonuçlar raporun oluşturulduğu yerel test ortamına aittir; canlı ortamda
 | [Test Raporu](docs/TEST_RAPORU.md) | Otomatik testler, tarayıcı kabul kontrolleri ve bilinen sınırlamalar |
 | [Deployment Rehberi](docs/DEPLOY.md) | Render yapılandırması, kalıcı veri ve canlı kabul adımları |
 | [Demo Rehberi](docs/DEMO.md) | Sunum ve canlı demo akışı |
+| [Mergen Teslim Bilgisi](docs/MERGEN_TESLIM_BILGISI.txt) | Mergen proje adı, açıklama, bağlantılar ve ekip bilgileri |
 | [Kulüp Görselleri](docs/club-images.md) | Logo/banner yükleme notları |
 | [Postman Koleksiyonu](docs/EventFlow.postman_collection.json) | API istekleriyle manuel/otomatik akış kontrolü |
 
