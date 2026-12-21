@@ -1,20 +1,49 @@
-# EventFlow - sistem ve rol dokümanı
+# EventFlow - Sistem Mimarisi ve Rol Dokümanı
 
-Kaynak: `origin/cagatay-backend`, başlangıç commit'i `92394e2`.
-Bu dal `damla-frontend` dalını içerir. `main` ve `integration` aynı tamamlanma seviyesinde değildir.
+Bu belge, GitHub deposunun teslim için birleştirilmiş `main` dalındaki uygulama yapısını özetler.
 
-PDF'deki iki rol yerine uygulamanın üç rolü vardır: öğrenci (`student`), kulüp yöneticisi (`club_manager`), koordinatör (`coordinator`). İki ayrı onay bulunur: koordinatör etkinliği yayına alır; kulüp yöneticisi veya koordinatör öğrenci başvurusunu onaylar.
-
-## Mimari
+## Genel mimari
 
 ```mermaid
 flowchart LR
-    B[Tarayıcı: HTML / CSS / JavaScript] --> F[Flask sayfaları ve JSON API]
-    F --> S[SQLAlchemy]
-    S --> D[(SQLite veya PostgreSQL)]
-    F --> I[instance/club-images: logo ve banner]
+    U[Tarayıcı] --> V[HTML / CSS / JavaScript]
+    V --> F[Flask sayfaları ve JSON API]
+    F --> O[SQLAlchemy ORM]
+    O --> D[(SQLite / PostgreSQL)]
+    F --> I[Instance dosyaları: kulüp görselleri]
     F -. SMTP yapılandırılırsa .-> M[E-posta sunucusu]
 ```
+
+## Kullanıcı rolleri
+
+| Rol | Sistem içi rol | Sorumluluk |
+|---|---|---|
+| Öğrenci | `student` | Onaylanmış etkinlikleri keşfeder, başvuru yapar ve başvuru durumunu takip eder. |
+| Kulüp yöneticisi | `club_manager` | Sorumlu olduğu kulüp adına etkinlik oluşturur/düzenler ve başvuruları değerlendirir. |
+| Koordinatör | `coordinator` | Etkinlikleri yayına almadan önce inceler; kulüp ve kullanıcı yönetimini yürütür. |
+
+## Temel iş akışı
+
+1. Kulüp yöneticisi etkinlik oluşturur ve değerlendirmeye gönderir.
+2. Koordinatör etkinliği onaylar veya gerekçesiyle reddeder.
+3. Onaylanan etkinlik öğrenciler tarafından görüntülenebilir.
+4. Öğrenci etkinliğe başvurur.
+5. Kulüp yöneticisi veya yetkili koordinatör başvuruyu kabul/reddeder.
+6. Öğrenci kendi panelinde başvuru durumunu takip eder.
+
+Etkinliğin yayına alınma onayı ile öğrencinin etkinliğe yaptığı başvurunun değerlendirilmesi iki ayrı süreçtir.
+
+## Veri modeli
+
+Temel varlıklar:
+- `users`: kullanıcı adı, e-posta, parola özeti, rol ve hesap aktifliği
+- `clubs`: kulüp bilgileri, yönetici ilişkisi, logo ve banner yolları
+- `events`: kulüp ilişkisi, etkinlik bilgileri, tarih, kapasite ve yayın durumu
+- `event_applications`: öğrenci-etkinlik ilişkisi ve başvuru durumu
+- `support_tickets`: destek talepleri
+- `password_reset_tokens`: parola sıfırlama token özetleri ve geçerlilik bilgisi
+- `audit_logs`: aktör ve gerçekleştirilen işlem kayıtları
+- `login_attempts`: başarısız giriş denemeleri için sınırlandırma kayıtları
 
 ## ER diyagramı
 
@@ -27,108 +56,72 @@ erDiagram
     users o|--o{ support_tickets : opens
     users ||--o{ password_reset_tokens : requests
     users o|--o{ audit_logs : acts
+
     users {
-        int id PK
-        string full_name
-        string email UK
-        string password_hash
-        string role
-        boolean is_active
-        datetime created_at
+      int id PK
+      string full_name
+      string email UK
+      string password_hash
+      string role
+      boolean is_active
     }
     clubs {
-        int id PK
-        string name UK
-        int manager_id FK,UK
-        string description
-        string president_name
-        string vice_president_name
-        json board_members
-        string logo_path
-        string banner_path
+      int id PK
+      string name UK
+      int manager_id FK
+      string description
+      string logo_path
+      string banner_path
     }
     events {
-        int id PK
-        int club_id FK
-        string title
-        string description
-        string location
-        datetime starts_at
-        int capacity
-        string status
-        string rejection_reason
-        datetime created_at
+      int id PK
+      int club_id FK
+      string title
+      datetime starts_at
+      int capacity
+      string status
     }
     event_applications {
-        int id PK
-        int event_id FK
-        int student_id FK
-        string status
-        datetime created_at
+      int id PK
+      int event_id FK
+      int student_id FK
+      string status
+      datetime created_at
     }
     support_tickets {
-        int id PK
-        int user_id FK
-        string name
-        string email
-        string subject
-        string message
-        string status
-        datetime created_at
+      int id PK
+      int user_id FK
+      string subject
+      string status
     }
     password_reset_tokens {
-        int id PK
-        int user_id FK
-        string token_hash UK
-        datetime expires_at
-        datetime used_at
-        datetime created_at
+      int id PK
+      int user_id FK
+      string token_hash UK
+      datetime expires_at
     }
     audit_logs {
-        int id PK
-        int actor_id FK
-        string action
-        string target_type
-        int target_id
-        json detail
-        datetime created_at
-    }
-    login_attempts {
-        int id PK
-        string ip_address
-        string email
-        int attempt_count
-        datetime first_attempt_at
-        datetime locked_until
+      int id PK
+      int actor_id FK
+      string action
+      string target_type
+      int target_id
     }
 ```
-
-`(event_id, student_id)` ve `(ip_address, email)` çiftleri benzersizdir.
-`manager_id` nullable ve benzersizdir: kulübün henüz yöneticisi olmayabilir; bir kullanıcı en fazla bir kulüp yönetir. `login_attempts` e-posta/IP ile izlenir, kullanıcıya foreign key içermez. `audit_logs.target_id` polymorphic hedef olduğundan foreign key değildir.
-
-Bu Mermaid bloğu GitHub'da diyagram olarak görünür. diagrams.net'te Mermaid ekleme özelliğiyle de içe aktarılabilir.
 
 ## Yetki matrisi
 
 | İşlem | Ziyaretçi | Öğrenci | Kulüp yöneticisi | Koordinatör |
-|---|---|---|---|---|
-| Onaylı etkinlik listesi | Evet | Evet | API kendi kulübüyle sınırlı | Tümü |
-| Bekleyen etkinlik | Hayır | Hayır | Kendi kulübü | Tümü |
-| Etkinlik oluştur/düzenle/sil | Hayır | Hayır | Kendi kulübü | Evet |
-| Etkinlik onay/red | Hayır | Hayır | Hayır | Evet |
-| Etkinliğe başvur | Hayır | Evet | Hayır | Hayır |
-| Kendi başvurularını gör | Hayır | Evet | Hayır | Hayır |
-| Başvuru listele/onayla/reddet | Hayır | Hayır | Kendi kulübü | Tümü |
-| Kulüp içe aktar/yönetici ata | Hayır | Hayır | Hayır | Evet |
-| Kulüp açıklaması/görseli | Hayır | Hayır | Kendi kulübü | Tümü |
-| Kullanıcı durumu/audit/destek yönetimi | Hayır | Hayır | Hayır | Evet |
+|---|---:|---:|---:|---:|
+| Herkese açık etkinlik/kulüp sayfaları | ✓ | ✓ | ✓ | ✓ |
+| Etkinliğe başvurma | — | ✓ | — | — |
+| Kendi başvurularını görüntüleme | — | ✓ | — | — |
+| Etkinlik oluşturma/düzenleme | — | — | Kendi kulübü | ✓ |
+| Etkinlik yayın onayı | — | — | — | ✓ |
+| Kendi kulübünün başvurularını değerlendirme | — | — | ✓ | ✓ |
+| Kulüp ve yönetici atama | — | — | — | ✓ |
+| Kullanıcı ve destek yönetimi | — | — | — | ✓ |
 
-## Kabul edilecek ana akış
+## Güvenlik yaklaşımı
 
-1. Yönetici gelecekteki bir etkinliği oluşturur: `pending`.
-2. Koordinatör etkinliği `approved` yapar. Red için açıklama gerekir.
-3. Öğrenci etkinliğe başvurur: `submitted`.
-4. Kulüp yöneticisi veya koordinatör başvuruyu `approved` / `rejected` yapar.
-5. Öğrenci başvurularında güncel durum görünür.
-
-Kontenjanı yalnızca **onaylı başvurular** tüketir. Bekleyen başvurular koltuk ayırmaz. Aynı öğrenci/etkinlik için ikinci başvuru reddedilir. Yönetici onaylı etkinliği düzenlerse etkinlik tekrar `pending` olur.
+Uygulamada parola hashleme, oturum tabanlı kimlik doğrulama, CSRF/Origin kontrolleri, rol ve kaynak sahipliği kontrolleri, giriş denemesi sınırlandırması ve üretimde demo seed koruması bulunur. Bu açıklama bağımsız penetrasyon testi veya güvenlik sertifikası iddiası değildir.
