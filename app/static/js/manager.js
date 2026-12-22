@@ -109,6 +109,7 @@
         button.type = "button";
         button.addEventListener("click", async () => {
           button.disabled = true;
+          button.textContent = nextStatus === "approved" ? "Kabul ediliyor..." : "Reddediliyor...";
           try {
             const result = await jsonRequest(`/api/applications/${encodeURIComponent(application.id)}/status`, {
               method: "POST",
@@ -121,6 +122,7 @@
           } catch (error) {
             showError(page, error.message);
             button.disabled = false;
+            button.textContent = label;
           }
         });
         actions.append(button);
